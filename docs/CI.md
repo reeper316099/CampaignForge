@@ -1,7 +1,7 @@
 # CI
 
 GitHub Actions is the primary runner. The workflow is `.github/workflows/ci.yml`.
-It runs on pushes to `main` and `phase-*` branches, and on pull requests.
+It runs on pushes to `main` and on pull requests.
 
 | Job | Runs on | Does |
 | --- | --- | --- |
