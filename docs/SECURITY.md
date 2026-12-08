@@ -2,7 +2,7 @@
 
 Everything an AI wrote is treated like a hostile upload.
 
-## Covered so far (each has a test in `test/domain/`)
+## Covered so far (each has a test)
 
 | Threat | Defense |
 | --- | --- |
@@ -12,11 +12,17 @@ Everything an AI wrote is treated like a hostile upload.
 | Duplicate or case-colliding names | errors |
 | Oversized paste or body | 2 MB per paste, 200 files, 500 KB per body |
 | Raw HTML, `javascript:` links, remote images | never rendered; reported |
+| Symbolic links inside a campaign | skipped when reading, refused when writing |
+| Oversized or non-UTF-8 files in a campaign | listed as unreadable, never rewritten |
+| Crash or failure while writing | atomic writes, backup and recovery (`STORAGE.md`) |
 
 ## Not built yet
 
-Zip and folder intake, symlinks, UTF-8 checks on raw bytes, image checks and the
-external-link confirmation arrive with the import and image features.
+Zip and folder import intake, image checks and the external-link confirmation
+arrive with the import and image features.
+
+The symbolic link tests do not run on Windows, because creating links there needs
+extra rights.
 
 ## No network at runtime
 

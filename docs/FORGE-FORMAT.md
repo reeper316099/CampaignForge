@@ -43,7 +43,7 @@ repaired. Always double-quote strings.
 ### How the app writes files
 
 Common keys in the order above, then pack fields in pack order, then unknown keys
-alphabetically. Strings are double-quoted. **YAML comments are not preserved.**
+in the order they already had. Strings are double-quoted. **YAML comments are not preserved.**
 
 ## Body
 

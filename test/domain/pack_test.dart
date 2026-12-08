@@ -317,7 +317,7 @@ void main() {
       }, 'Body\n\n\n');
       expect(
         text,
-        '---\nforge: 1\nname: "A"\ns: "y"\ni: 2\nalpha: "x"\nzeta: 1\n'
+        '---\nforge: 1\nname: "A"\ns: "y"\ni: 2\nzeta: 1\nalpha: "x"\n'
         '---\nBody\n',
       );
     });

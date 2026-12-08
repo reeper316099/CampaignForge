@@ -116,14 +116,14 @@ ParsedEntity parseEntity({
   );
 }
 
-/// Puts keys in file order: common keys, then pack fields, then unknown keys
-/// alphabetically. Null values are left out.
+/// Puts keys in file order: common keys, then pack fields, then unknown keys in
+/// the order they already had. Null values are left out.
 Map<String, Object?> orderedData(
   TypeDefinition type,
   Map<String, Object?> data,
 ) {
   final known = [...commonKeys, for (final f in type.fields) f.key];
-  final unknown = data.keys.where((k) => !known.contains(k)).toList()..sort();
+  final unknown = data.keys.where((k) => !known.contains(k));
   return {
     for (final key in [...known, ...unknown])
       if (data[key] != null) key: data[key],
