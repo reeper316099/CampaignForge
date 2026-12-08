@@ -1,0 +1,46 @@
+key: "npc"
+label: "NPC"
+plural: "npcs"
+icon: "person"
+view: "generic"
+list_columns: ["name", "role", "location"]
+validators: []
+fields:
+  - {key: "role", label: "Role", kind: "string"}
+  - {key: "species", label: "Species", kind: "string"}
+  - {key: "alignment", label: "Alignment", kind: "string"}
+  - {key: "age", label: "Age", kind: "string"}
+  - {key: "appearance", label: "Appearance", kind: "text"}
+  - {key: "voice", label: "Voice", kind: "string"}
+  - {key: "personality", label: "Personality", kind: "text"}
+  - {key: "motivation", label: "Motivation", kind: "text", dm_only: true}
+  - {key: "secret", label: "Secret", kind: "text", dm_only: true}
+  - {key: "location", label: "Location", kind: "ref", type: "location"}
+  - {key: "faction", label: "Faction", kind: "ref", type: "faction"}
+  - {key: "stat_block", label: "Stat block", kind: "ref", type: "creature"}
+example:
+  front_matter:
+    forge: 1
+    type: "npc"
+    id: "marta-ironvale"
+    name: "Marta Ironvale"
+    summary: "Gruff dockside smith who owes the thieves guild a favor."
+    tags: ["port-town", "smith"]
+    visibility: "dm"
+    role: "Smith"
+    species: "Human"
+    alignment: "Neutral"
+    age: "47"
+    appearance: "Broad shoulders, burn-flecked forearms."
+    voice: "Low and clipped."
+    personality: "Blunt, loyal, slow to trust."
+    motivation: "Keep her brother alive."
+    secret: "She forges lock keys for smugglers."
+    location: "location/saltmarrow"
+    faction: "faction/ash-lanterns"
+    links: [{ref: "faction/ash-lanterns", rel: "owes a favor to"}]
+  body: |
+    Marta repairs hulls and keeps quiet.
+
+    > [!dm]
+    > She is paying off her brother's debt to [[faction/ash-lanterns]].

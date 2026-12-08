@@ -1,0 +1,31 @@
+key: "npc"
+label: "NPC"
+plural: "npcs"
+icon: "person"
+view: "generic"
+list_columns: ["name", "role"]
+validators: []
+fields:
+  - {key: "role", label: "Role", kind: "string"}
+  - {key: "appearance", label: "Appearance", kind: "text"}
+  - {key: "personality", label: "Personality", kind: "text"}
+  - {key: "motivation", label: "Motivation", kind: "text", dm_only: true}
+  - {key: "secret", label: "Secret", kind: "text", dm_only: true}
+  - {key: "location", label: "Location", kind: "ref", type: "location"}
+  - {key: "faction", label: "Faction", kind: "ref", type: "faction"}
+  - {key: "stat_block", label: "Stats", kind: "ref", type: "creature"}
+example:
+  front_matter:
+    forge: 1
+    type: "npc"
+    id: "marta-ironvale"
+    name: "Marta Ironvale"
+    summary: "Gruff dockside smith with a debt."
+    tags: ["port-town"]
+    visibility: "dm"
+    role: "Smith"
+    appearance: "Burn-flecked forearms."
+    secret: "Makes keys for smugglers."
+    faction: "faction/ash-lanterns"
+  body: |
+    Marta repairs hulls and keeps quiet.

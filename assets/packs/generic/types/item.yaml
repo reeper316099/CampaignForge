@@ -1,0 +1,23 @@
+key: "item"
+label: "Item"
+plural: "items"
+icon: "inventory_2"
+view: "generic"
+list_columns: ["name", "summary"]
+validators: []
+fields:
+  - {key: "properties", label: "Properties", kind: "text"}
+  - {key: "history", label: "History", kind: "text", dm_only: true}
+example:
+  front_matter:
+    forge: 1
+    type: "item"
+    id: "lamp-of-grey-glass"
+    name: "Lamp of Grey Glass"
+    summary: "A lamp only its holder can see by."
+    tags: ["smuggler"]
+    visibility: "dm"
+    properties: "Its light is private."
+    history: "Made for the Lanterns."
+  body: |
+    Cold to the touch.

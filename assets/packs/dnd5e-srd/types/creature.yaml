@@ -1,0 +1,124 @@
+key: "creature"
+label: "Creature"
+plural: "creatures"
+icon: "pets"
+view: "statblock"
+list_columns: ["name", "cr", "creature_type", "size"]
+validators: []
+fields:
+  - {key: "size", label: "Size", kind: "enum", values: ["Tiny", "Small", "Medium", "Large", "Huge", "Gargantuan"], required: true}
+  - {key: "creature_type", label: "Type", kind: "enum", values: ["Aberration", "Beast", "Celestial", "Construct", "Dragon", "Elemental", "Fey", "Fiend", "Giant", "Humanoid", "Monstrosity", "Ooze", "Plant", "Undead"], required: true}
+  - {key: "subtype", label: "Descriptive tags", kind: "string"}
+  - {key: "alignment", label: "Alignment", kind: "string"}
+  - {key: "ac", label: "Armor Class", kind: "int", required: true, min: 0}
+  - {key: "ac_note", label: "AC note", kind: "string"}
+  - {key: "initiative_bonus", label: "Initiative bonus", kind: "int"}
+  - {key: "hp_average", label: "Hit Points", kind: "int", required: true, min: 1}
+  - {key: "hp_dice", label: "Hit Point dice", kind: "dice"}
+  - key: "speed"
+    label: "Speed (feet)"
+    kind: "object"
+    fields:
+      - {key: "walk", label: "Walk", kind: "int", min: 0}
+      - {key: "fly", label: "Fly", kind: "int", min: 0}
+      - {key: "swim", label: "Swim", kind: "int", min: 0}
+      - {key: "climb", label: "Climb", kind: "int", min: 0}
+      - {key: "burrow", label: "Burrow", kind: "int", min: 0}
+      - {key: "hover", label: "Hover", kind: "bool"}
+  - key: "abilities"
+    label: "Ability scores"
+    kind: "object"
+    required: true
+    fields:
+      - {key: "str", label: "STR", kind: "int", required: true, min: 1, max: 30}
+      - {key: "dex", label: "DEX", kind: "int", required: true, min: 1, max: 30}
+      - {key: "con", label: "CON", kind: "int", required: true, min: 1, max: 30}
+      - {key: "int", label: "INT", kind: "int", required: true, min: 1, max: 30}
+      - {key: "wis", label: "WIS", kind: "int", required: true, min: 1, max: 30}
+      - {key: "cha", label: "CHA", kind: "int", required: true, min: 1, max: 30}
+  - {key: "saves", label: "Saving throws", kind: "map<string,int>"}
+  - {key: "skills", label: "Skills", kind: "map<string,int>"}
+  - {key: "vulnerabilities", label: "Vulnerabilities", kind: "list<string>"}
+  - {key: "resistances", label: "Resistances", kind: "list<string>"}
+  - {key: "immunities", label: "Damage immunities", kind: "list<string>"}
+  - {key: "condition_immunities", label: "Condition immunities", kind: "list<string>"}
+  - {key: "gear", label: "Gear", kind: "list<string>"}
+  - key: "senses"
+    label: "Senses"
+    kind: "object"
+    fields:
+      - {key: "darkvision", label: "Darkvision", kind: "int", min: 0}
+      - {key: "blindsight", label: "Blindsight", kind: "int", min: 0}
+      - {key: "tremorsense", label: "Tremorsense", kind: "int", min: 0}
+      - {key: "truesight", label: "Truesight", kind: "int", min: 0}
+      - {key: "passive_perception", label: "Passive Perception", kind: "int", min: 0}
+  - {key: "languages", label: "Languages", kind: "list<string>"}
+  - {key: "cr", label: "Challenge Rating", kind: "enum", values: ["0", "1/8", "1/4", "1/2", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20", "21", "22", "23", "24", "25", "26", "27", "28", "29", "30"], required: true}
+  - {key: "xp", label: "XP", kind: "int", min: 0}
+  - {key: "pb", label: "Proficiency Bonus", kind: "int", min: 2, max: 9}
+  - key: "traits"
+    label: "Traits"
+    kind: "list<object>"
+    fields:
+      - {key: "name", label: "Name", kind: "string", required: true}
+      - {key: "text", label: "Text", kind: "text", required: true}
+  - key: "actions"
+    label: "Actions"
+    kind: "list<object>"
+    fields:
+      - {key: "name", label: "Name", kind: "string", required: true}
+      - {key: "text", label: "Text", kind: "text", required: true}
+  - key: "bonus_actions"
+    label: "Bonus Actions"
+    kind: "list<object>"
+    fields:
+      - {key: "name", label: "Name", kind: "string", required: true}
+      - {key: "text", label: "Text", kind: "text", required: true}
+  - key: "reactions"
+    label: "Reactions"
+    kind: "list<object>"
+    fields:
+      - {key: "name", label: "Name", kind: "string", required: true}
+      - {key: "text", label: "Text", kind: "text", required: true}
+  - key: "legendary_actions"
+    label: "Legendary Actions"
+    kind: "object"
+    fields:
+      - {key: "uses", label: "Uses per round", kind: "int", min: 1}
+      - key: "actions"
+        label: "Actions"
+        kind: "list<object>"
+        fields:
+          - {key: "name", label: "Name", kind: "string", required: true}
+          - {key: "text", label: "Text", kind: "text", required: true}
+  - {key: "habitat", label: "Habitat", kind: "string"}
+  - {key: "treasure", label: "Treasure", kind: "string"}
+example:
+  front_matter:
+    forge: 1
+    type: "creature"
+    id: "gutterglass-skitterer"
+    name: "Gutterglass Skitterer"
+    summary: "A many-legged scavenger plated in bottle shards."
+    tags: ["sewer"]
+    visibility: "dm"
+    size: "Medium"
+    creature_type: "Monstrosity"
+    alignment: "Unaligned"
+    ac: 13
+    initiative_bonus: 2
+    hp_average: 19
+    hp_dice: "3d8+6"
+    speed: {walk: 30, climb: 20}
+    abilities: {str: 12, dex: 14, con: 14, int: 3, wis: 12, cha: 5}
+    skills: {perception: 3, stealth: 4}
+    senses: {darkvision: 60, passive_perception: 13}
+    languages: []
+    cr: "1/2"
+    xp: 100
+    pb: 2
+    traits: [{name: "Glinting Shell", text: "In bright light, its shell scatters dazzling reflections."}]
+    actions: [{name: "Shard Legs", text: "Melee Attack Roll: +4, reach 5 ft. Hit: 6 (1d8 + 2) Slashing damage."}]
+    habitat: "Sewers and tide drains"
+  body: |
+    It collects anything that shines.

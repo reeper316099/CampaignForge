@@ -1,0 +1,36 @@
+key: "location"
+label: "Location"
+plural: "locations"
+icon: "place"
+view: "generic"
+list_columns: ["name", "kind", "parent"]
+validators: []
+fields:
+  - {key: "kind", label: "Kind", kind: "enum", values: ["region", "settlement", "building", "dungeon", "wilderness", "plane", "other"], required: true}
+  - {key: "parent", label: "Part of", kind: "ref", type: "location"}
+  - {key: "population", label: "Population", kind: "string"}
+  - key: "points_of_interest"
+    label: "Points of interest"
+    kind: "list<object>"
+    fields:
+      - {key: "name", label: "Name", kind: "string", required: true}
+      - {key: "text", label: "Description", kind: "text"}
+      - {key: "ref", label: "Linked entry", kind: "ref"}
+  - {key: "dm_secrets", label: "Secrets", kind: "text", dm_only: true}
+  - {key: "map", label: "Map", kind: "ref", type: "map"}
+example:
+  front_matter:
+    forge: 1
+    type: "location"
+    id: "saltmarrow"
+    name: "Saltmarrow"
+    summary: "A fishing port built on old tide walls."
+    tags: ["port-town"]
+    visibility: "dm"
+    kind: "settlement"
+    population: "About 2,400"
+    points_of_interest: [{name: "Ironvale Forge", text: "The smithy by pier three.", ref: "npc/marta-ironvale"}]
+    dm_secrets: "The tide walls are failing."
+    map: "map/saltmarrow-docks"
+  body: |
+    Salt, tar and gull noise.

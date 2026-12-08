@@ -1,6 +1,22 @@
 # Security
 
-The threat model for untrusted AI output is added with the import features.
+Everything an AI wrote is treated like a hostile upload.
+
+## Covered so far (each has a test in `test/domain/`)
+
+| Threat | Defense |
+| --- | --- |
+| Paths escaping the folder, device names, odd characters | `checkRelativePath` and `resolveInside` |
+| Writing app files through a paste | only `entities/<type>/<id>.md` is accepted |
+| YAML aliases ("billion laughs"), tags, deep or huge documents | refused before the YAML parser runs |
+| Duplicate or case-colliding names | errors |
+| Oversized paste or body | 2 MB per paste, 200 files, 500 KB per body |
+| Raw HTML, `javascript:` links, remote images | never rendered; reported |
+
+## Not built yet
+
+Zip and folder intake, symlinks, UTF-8 checks on raw bytes, image checks and the
+external-link confirmation arrive with the import and image features.
 
 ## No network at runtime
 

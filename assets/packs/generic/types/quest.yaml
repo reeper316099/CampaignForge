@@ -1,0 +1,33 @@
+key: "quest"
+label: "Quest"
+plural: "quests"
+icon: "flag"
+view: "generic"
+list_columns: ["name", "status"]
+validators: []
+fields:
+  - {key: "status", label: "Status", kind: "enum", values: ["hook", "active", "done", "failed", "abandoned"], required: true}
+  - {key: "giver", label: "Given by", kind: "ref", type: "npc"}
+  - key: "objectives"
+    label: "Objectives"
+    kind: "list<object>"
+    fields:
+      - {key: "text", label: "Objective", kind: "string", required: true}
+      - {key: "done", label: "Done", kind: "bool"}
+  - {key: "rewards", label: "Rewards", kind: "text"}
+  - {key: "complications", label: "Complications", kind: "text", dm_only: true}
+example:
+  front_matter:
+    forge: 1
+    type: "quest"
+    id: "the-grey-shipment"
+    name: "The Grey Shipment"
+    summary: "Find out what leaves the quay at night."
+    tags: ["hook"]
+    visibility: "dm"
+    status: "hook"
+    giver: "npc/marta-ironvale"
+    objectives: [{text: "Watch pier three", done: false}]
+    rewards: "Coin and a favor."
+  body: |
+    Marta asks quietly.

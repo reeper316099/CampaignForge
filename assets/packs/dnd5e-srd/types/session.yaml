@@ -1,0 +1,39 @@
+key: "session"
+label: "Session"
+plural: "sessions"
+icon: "event"
+view: "generic"
+list_columns: ["number", "name", "status"]
+validators: []
+fields:
+  - {key: "number", label: "Number", kind: "int", min: 0}
+  - {key: "date", label: "Date", kind: "string"}
+  - {key: "status", label: "Status", kind: "enum", values: ["planned", "played"]}
+  - {key: "recap", label: "Recap", kind: "text"}
+  - key: "scenes"
+    label: "Scenes"
+    kind: "list<object>"
+    fields:
+      - {key: "title", label: "Title", kind: "string", required: true}
+      - {key: "text", label: "Notes", kind: "text"}
+  - {key: "involves", label: "Involves", kind: "list<ref>"}
+  - {key: "loose_ends", label: "Loose ends", kind: "list<string>"}
+  - {key: "next_prep", label: "Prep for next time", kind: "text", dm_only: true}
+example:
+  front_matter:
+    forge: 1
+    type: "session"
+    id: "session-01"
+    name: "Session 1: Third Bell"
+    summary: "The party takes the smith's job."
+    tags: ["arc-one"]
+    visibility: "dm"
+    number: 1
+    date: "2027-01-09"
+    status: "planned"
+    scenes: [{title: "At the forge", text: "Meet Marta."}]
+    involves: ["npc/marta-ironvale"]
+    loose_ends: ["Who paid in silver?"]
+    next_prep: "Draw the warehouse."
+  body: |
+    Keep the first scene short.

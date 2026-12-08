@@ -1,0 +1,33 @@
+key: "map"
+label: "Map"
+plural: "maps"
+icon: "map"
+view: "map"
+list_columns: ["name", "summary"]
+validators: []
+fields:
+  - {key: "image", label: "Image file", kind: "string", help: "A file under assets/; added in the app"}
+  - {key: "scale", label: "Scale", kind: "string"}
+  - key: "pins"
+    label: "Pins"
+    kind: "list<object>"
+    fields:
+      - {key: "label", label: "Label", kind: "string", required: true}
+      - {key: "ref", label: "Linked entry", kind: "ref"}
+      - {key: "x", label: "Across (0 to 1)", kind: "number", min: 0, max: 1}
+      - {key: "y", label: "Down (0 to 1)", kind: "number", min: 0, max: 1}
+      - {key: "visibility", label: "Who sees it", kind: "enum", values: ["dm", "players"], default: "dm"}
+      - {key: "note", label: "Note", kind: "string"}
+example:
+  front_matter:
+    forge: 1
+    type: "map"
+    id: "saltmarrow-docks"
+    name: "Saltmarrow Docks"
+    summary: "The crowded eastern quay of Saltmarrow."
+    tags: ["port-town"]
+    visibility: "dm"
+    scale: "1 square = 10 feet"
+    pins: [{label: "Ironvale Forge", ref: "npc/marta-ironvale", visibility: "players"}, {label: "Smuggler hatch", visibility: "dm", note: "Under the third pier"}]
+  body: |
+    A sketch of the quay, drawn from memory.

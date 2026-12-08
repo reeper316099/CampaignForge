@@ -1,0 +1,33 @@
+key: "item"
+label: "Item"
+plural: "items"
+icon: "inventory_2"
+view: "generic"
+list_columns: ["name", "item_type", "rarity"]
+validators: []
+fields:
+  - {key: "item_type", label: "Category", kind: "enum", values: ["Armor", "Potions", "Rings", "Rods", "Scrolls", "Staffs", "Wands", "Weapons", "Wondrous Items"]}
+  - {key: "rarity", label: "Rarity", kind: "enum", values: ["Common", "Uncommon", "Rare", "Very Rare", "Legendary", "Artifact"]}
+  - {key: "requires_attunement", label: "Requires attunement", kind: "bool"}
+  - {key: "attunement_note", label: "Attunement note", kind: "string"}
+  - {key: "value_gp", label: "Value (GP)", kind: "number", min: 0}
+  - {key: "properties", label: "Properties", kind: "text"}
+  - {key: "charges", label: "Charges", kind: "int", min: 0}
+  - {key: "history", label: "History", kind: "text", dm_only: true}
+example:
+  front_matter:
+    forge: 1
+    type: "item"
+    id: "lamp-of-grey-glass"
+    name: "Lamp of Grey Glass"
+    summary: "A hand lamp whose light only its holder can see."
+    tags: ["smuggler"]
+    visibility: "dm"
+    item_type: "Wondrous Items"
+    rarity: "Uncommon"
+    requires_attunement: false
+    value_gp: 400
+    properties: "While lit, only you can see its light."
+    history: "Made for the Ash Lanterns."
+  body: |
+    Cold to the touch.

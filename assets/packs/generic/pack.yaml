@@ -1,0 +1,17 @@
+id: "generic"
+version: 1
+name: "Generic"
+description: "A small, system-neutral set of types for any game."
+accent: "#7C5CFF"
+license: "MIT"
+types: ["npc", "creature", "location", "faction", "item", "quest", "session", "handout", "map", "note"]
+presets:
+  - {key: "npc-batch", label: "NPC batch", file: "prompt/npc-batch.md"}
+  - {key: "creature-batch", label: "Creature batch", file: "prompt/creature-batch.md"}
+  - {key: "location-with-npcs", label: "Location with NPCs", file: "prompt/location-with-npcs.md"}
+  - {key: "faction-and-rivals", label: "Faction and rivals", file: "prompt/faction-and-rivals.md"}
+  - {key: "quest-hooks", label: "Quest hooks", file: "prompt/quest-hooks.md"}
+  - {key: "session-prep", label: "Session prep", file: "prompt/session-prep.md"}
+  - {key: "item-batch", label: "Item batch", file: "prompt/item-batch.md"}
+  - {key: "handout", label: "Handout", file: "prompt/handout.md"}
+  - {key: "free-form", label: "Free-form", file: "prompt/free-form.md"}

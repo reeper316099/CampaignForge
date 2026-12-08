@@ -1,0 +1,25 @@
+key: "creature"
+label: "Creature"
+plural: "creatures"
+icon: "pets"
+view: "generic"
+list_columns: ["name", "kind"]
+validators: []
+fields:
+  - {key: "kind", label: "Kind", kind: "string"}
+  - {key: "stats", label: "Stats", kind: "text"}
+  - {key: "tactics", label: "Tactics", kind: "text", dm_only: true}
+example:
+  front_matter:
+    forge: 1
+    type: "creature"
+    id: "gutterglass-skitterer"
+    name: "Gutterglass Skitterer"
+    summary: "A scavenger plated in bottle shards."
+    tags: ["sewer"]
+    visibility: "dm"
+    kind: "Vermin"
+    stats: "Tough shell. Quick. Hates bright flame."
+    tactics: "Ambushes from drains."
+  body: |
+    It collects anything that shines.

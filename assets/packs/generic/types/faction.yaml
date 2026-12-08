@@ -1,0 +1,24 @@
+key: "faction"
+label: "Faction"
+plural: "factions"
+icon: "groups"
+view: "generic"
+list_columns: ["name", "summary"]
+validators: []
+fields:
+  - {key: "goals", label: "Goals", kind: "text"}
+  - {key: "leader", label: "Leader", kind: "ref", type: "npc"}
+  - {key: "secrets", label: "Secrets", kind: "text", dm_only: true}
+example:
+  front_matter:
+    forge: 1
+    type: "faction"
+    id: "ash-lanterns"
+    name: "The Ash Lanterns"
+    summary: "Smugglers who signal with smoked glass."
+    tags: ["guild"]
+    visibility: "dm"
+    goals: "Control the night harbor."
+    secrets: "The harbormaster is a member."
+  body: |
+    Their lamps burn grey.

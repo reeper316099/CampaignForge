@@ -1,0 +1,25 @@
+key: "location"
+label: "Location"
+plural: "locations"
+icon: "place"
+view: "generic"
+list_columns: ["name", "kind"]
+validators: []
+fields:
+  - {key: "kind", label: "Kind", kind: "string"}
+  - {key: "parent", label: "Part of", kind: "ref", type: "location"}
+  - {key: "dm_secrets", label: "Secrets", kind: "text", dm_only: true}
+  - {key: "map", label: "Map", kind: "ref", type: "map"}
+example:
+  front_matter:
+    forge: 1
+    type: "location"
+    id: "saltmarrow"
+    name: "Saltmarrow"
+    summary: "A fishing port on old tide walls."
+    tags: ["port-town"]
+    visibility: "dm"
+    kind: "Town"
+    dm_secrets: "The walls are failing."
+  body: |
+    Salt, tar and gull noise.

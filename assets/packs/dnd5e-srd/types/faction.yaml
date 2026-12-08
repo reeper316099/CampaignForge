@@ -1,0 +1,33 @@
+key: "faction"
+label: "Faction"
+plural: "factions"
+icon: "groups"
+view: "generic"
+list_columns: ["name", "kind", "attitude_to_party"]
+validators: []
+fields:
+  - {key: "kind", label: "Kind", kind: "string"}
+  - {key: "goals", label: "Goals", kind: "text"}
+  - {key: "methods", label: "Methods", kind: "text"}
+  - {key: "resources", label: "Resources", kind: "text"}
+  - {key: "leader", label: "Leader", kind: "ref", type: "npc"}
+  - {key: "allies", label: "Allies", kind: "list<ref>", type: "faction"}
+  - {key: "enemies", label: "Enemies", kind: "list<ref>", type: "faction"}
+  - {key: "attitude_to_party", label: "Attitude to the party", kind: "enum", values: ["hostile", "indifferent", "friendly"]}
+  - {key: "secrets", label: "Secrets", kind: "text", dm_only: true}
+example:
+  front_matter:
+    forge: 1
+    type: "faction"
+    id: "ash-lanterns"
+    name: "The Ash Lanterns"
+    summary: "A smuggling ring that signals with smoked glass."
+    tags: ["guild"]
+    visibility: "dm"
+    kind: "Smugglers"
+    goals: "Control the night harbor."
+    methods: "Bribes before blades."
+    attitude_to_party: "indifferent"
+    secrets: "The harbormaster is a member."
+  body: |
+    Their lamps burn grey.

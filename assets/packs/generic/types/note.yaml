@@ -1,0 +1,21 @@
+key: "note"
+label: "Note"
+plural: "notes"
+icon: "sticky_note_2"
+view: "generic"
+list_columns: ["name", "summary"]
+validators: []
+fields:
+  - {key: "category", label: "Category", kind: "string"}
+example:
+  front_matter:
+    forge: 1
+    type: "note"
+    id: "tide-calendar"
+    name: "Tide Calendar"
+    summary: "When the lower streets flood."
+    tags: ["reference"]
+    visibility: "dm"
+    category: "Setting"
+  body: |
+    The low market floods on every new moon.

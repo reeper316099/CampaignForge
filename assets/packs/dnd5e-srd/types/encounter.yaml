@@ -1,0 +1,42 @@
+key: "encounter"
+label: "Encounter"
+plural: "encounters"
+icon: "swords"
+view: "encounter"
+list_columns: ["name", "location"]
+validators: []
+fields:
+  - {key: "location", label: "Location", kind: "ref", type: "location"}
+  - key: "party"
+    label: "Party"
+    kind: "object"
+    fields:
+      - {key: "size", label: "Characters", kind: "int", min: 1}
+      - {key: "level", label: "Level", kind: "int", min: 1, max: 20}
+  - key: "creatures"
+    label: "Creatures"
+    kind: "list<object>"
+    fields:
+      - {key: "ref", label: "Creature", kind: "ref", type: "creature", required: true}
+      - {key: "count", label: "How many", kind: "int", required: true, min: 1}
+      - {key: "note", label: "Note", kind: "string"}
+  - {key: "terrain", label: "Terrain", kind: "text"}
+  - {key: "tactics", label: "Tactics", kind: "text", dm_only: true}
+  - {key: "treasure", label: "Treasure", kind: "string"}
+example:
+  front_matter:
+    forge: 1
+    type: "encounter"
+    id: "drain-ambush"
+    name: "Drain Ambush"
+    summary: "Skitterers burst from a tide drain."
+    tags: ["sewer"]
+    visibility: "dm"
+    location: "location/saltmarrow"
+    party: {size: 4, level: 1}
+    creatures: [{ref: "creature/gutterglass-skitterer", count: 2, note: "One hides at first"}]
+    terrain: "Slick stone and knee-deep water."
+    tactics: "They flee when a lantern breaks."
+    treasure: "A silver ring"
+  body: |
+    The water starts to glitter.

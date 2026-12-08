@@ -1,0 +1,45 @@
+key: "spell"
+label: "Spell"
+plural: "spells"
+icon: "auto_fix_high"
+view: "generic"
+list_columns: ["name", "level", "school"]
+validators: []
+fields:
+  - {key: "level", label: "Level", kind: "int", required: true, min: 0, max: 9}
+  - {key: "school", label: "School", kind: "enum", values: ["Abjuration", "Conjuration", "Divination", "Enchantment", "Evocation", "Illusion", "Necromancy", "Transmutation"], required: true}
+  - {key: "casting_time", label: "Casting time", kind: "string", required: true}
+  - {key: "range", label: "Range", kind: "string", required: true}
+  - key: "components"
+    label: "Components"
+    kind: "object"
+    fields:
+      - {key: "v", label: "Verbal", kind: "bool"}
+      - {key: "s", label: "Somatic", kind: "bool"}
+      - {key: "m", label: "Material", kind: "bool"}
+      - {key: "material", label: "Materials", kind: "string"}
+  - {key: "duration", label: "Duration", kind: "string", required: true}
+  - {key: "concentration", label: "Concentration", kind: "bool"}
+  - {key: "ritual", label: "Ritual", kind: "bool"}
+  - {key: "classes", label: "Classes", kind: "list<string>"}
+  - {key: "higher_levels", label: "At higher levels", kind: "text"}
+example:
+  front_matter:
+    forge: 1
+    type: "spell"
+    id: "brine-ward"
+    name: "Brine Ward"
+    summary: "A thin shell of salt water turns aside heat."
+    tags: ["original"]
+    visibility: "dm"
+    level: 1
+    school: "Abjuration"
+    casting_time: "Action"
+    range: "Touch"
+    components: {v: true, s: true, m: true, material: "a pinch of sea salt"}
+    duration: "Up to 10 minutes"
+    concentration: true
+    ritual: false
+    classes: ["Druid", "Wizard"]
+  body: |
+    A creature you touch gains Resistance to Fire damage for the duration.
