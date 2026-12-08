@@ -16,6 +16,10 @@ jobs:
     steps:
       # actions/checkout v7.0.1, pinned by commit.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      # `dart run` compiles the window plugin's native code, which needs these.
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y clang libgtk-3-dev libx11-dev libxi-dev pkg-config
       - run: bash tool/ci/install_flutter.sh
       - run: flutter pub get --enforce-lockfile
       - run: dart format --output=none --set-exit-if-changed lib test tool
