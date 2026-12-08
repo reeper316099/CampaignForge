@@ -1,0 +1,13 @@
+# Local-only folders (never commit)
+scratch/
+reference/
+private-fixtures/
+
+# Build outputs
+build/
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+*.iml
+.idea/
+.DS_Store

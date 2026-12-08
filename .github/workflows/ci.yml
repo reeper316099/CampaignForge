@@ -1,0 +1,77 @@
+name: CI
+
+on:
+  push:
+    branches: [main, 'phase-*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    name: Format, analyze, guards
+    runs-on: ubuntu-24.04
+    steps:
+      # actions/checkout v7.0.1, pinned by commit.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - run: bash tool/ci/install_flutter.sh
+      - run: flutter pub get --enforce-lockfile
+      - run: dart format --output=none --set-exit-if-changed lib test tool
+      - run: flutter analyze
+      - run: dart run tool/check_no_private.dart
+      - run: dart run tool/check_no_network.dart
+      - run: dart run tool/check_contrast.dart
+
+  build:
+    name: Test and build (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            target: linux
+          - os: windows-2025
+            target: windows
+          - os: macos-15
+            target: macos
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - name: Install Linux build packages
+        if: matrix.target == 'linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang cmake ninja-build pkg-config libgtk-3-dev libx11-dev libxi-dev liblzma-dev xvfb
+      - run: bash tool/ci/install_flutter.sh
+        shell: bash
+      - run: flutter pub get --enforce-lockfile
+      - run: flutter test
+      - run: flutter build ${{ matrix.target }} --release
+      - name: Launch check under a virtual display (Linux)
+        if: matrix.target == 'linux'
+        # The app must still be running when timeout stops it (exit code 124).
+        run: |
+          code=0
+          xvfb-run -a timeout 15 build/linux/x64/release/bundle/campaign_forge || code=$?
+          echo "exit code $code"
+          test "$code" -eq 124
+      - name: Launch check (macOS)
+        if: matrix.target == 'macos'
+        # The app must still be running after 15 seconds.
+        run: |
+          "build/macos/Build/Products/Release/campaign_forge.app/Contents/MacOS/campaign_forge" &
+          pid=$!
+          sleep 15
+          kill -0 "$pid"
+          kill "$pid"
+      - name: Launch check (Windows)
+        if: matrix.target == 'windows'
+        shell: pwsh
+        # The app must still be running after 15 seconds.
+        run: |
+          $app = Start-Process build/windows/x64/runner/Release/campaign_forge.exe -PassThru
+          Start-Sleep -Seconds 15
+          if ($app.HasExited) { throw "app exited with code $($app.ExitCode)" }
+          Stop-Process -Id $app.Id
