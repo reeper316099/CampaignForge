@@ -6,7 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The version shown in About; a test keeps it in step with pubspec.yaml.
-const String appVersion = '0.1.0';
+const String appVersion = '0.1.1';
 
 /// Where the license and notice texts are bundled (the repo's own files).
 const String licenseAsset = 'LICENSE';

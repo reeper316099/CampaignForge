@@ -1,5 +1,21 @@
 # Changelog
 
+## v0.1.1
+
+### New
+
+- An original app icon (an anvil with sparks) replaces the default Flutter logo
+  on macOS, Windows and Linux.
+- Import: a **Choose .md or text file…** button, and a single entry file saved
+  on its own (no `=====FORGE FILE` lines) now imports instead of failing with
+  "no files were found".
+- Map pins whose entry is missing have a **Create stub** button on the pin card.
+
+### Fixed
+
+- The Windows build's Flutter install step no longer fails when `unzip` is
+  missing on the runner.
+
 ## v0.1.0: first release
 
 Campaign Forge is a desktop notebook for tabletop RPG campaigns that works with
