@@ -44,6 +44,20 @@ class PlatformServices {
     ],
   ))?.path;
 
+  /// Asks for a text or Markdown file; null if they cancel.
+  Future<String?> pickTextFile() async => (await openFile(
+    acceptedTypeGroups: const [
+      XTypeGroup(
+        label: 'Markdown or text',
+        extensions: ['md', 'markdown', 'txt'],
+        uniformTypeIdentifiers: [
+          'net.daringfireball.markdown',
+          'public.plain-text',
+        ],
+      ),
+    ],
+  ))?.path;
+
   /// Asks where to save a text file, then saves it; false if cancelled.
   Future<bool> saveText(String suggestedName, String content) async {
     final location = await getSaveLocation(

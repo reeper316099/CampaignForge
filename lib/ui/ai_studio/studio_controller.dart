@@ -350,7 +350,9 @@ class StudioController extends ChangeNotifier {
       notifyListeners();
     } else {
       try {
-        await checkPaste(await File(path).readAsString());
+        await checkPaste(
+          wrapBareEntity(repo.pack, await File(path).readAsString()),
+        );
       } on FileSystemException catch (e) {
         message = 'That file could not be read: ${e.message}';
         notifyListeners();
@@ -470,3 +472,26 @@ class StudioController extends ChangeNotifier {
 
 /// Largest text file accepted when dropped, the same as a paste.
 const int maxPasteBytesForFiles = 2 * 1024 * 1024;
+
+/// A single entry file saved on its own (front matter and body, no
+/// `=====FORGE FILE` lines) is wrapped so it imports like a pasted reply.
+/// Anything else is returned unchanged and checked as it is.
+String wrapBareEntity(PackDefinition pack, String text) {
+  if (text.contains('=====FORGE FILE:')) return text;
+  final body = text.startsWith('\uFEFF') ? text.substring(1) : text;
+  final lines = body.replaceAll('\r\n', '\n').split('\n');
+  if (lines.isEmpty || lines.first.trim() != '---') return text;
+  String? type;
+  String? id;
+  for (final line in lines.skip(1)) {
+    if (line.trim() == '---') break;
+    final m = RegExp(r'^(type|id):\s*"?([^"\s]+)"?\s*$').firstMatch(line);
+    if (m == null) continue;
+    if (m[1] == 'type') type = m[2];
+    if (m[1] == 'id') id = m[2];
+  }
+  final def = type == null ? null : pack.type(type);
+  if (def == null || id == null) return text;
+  return '=====FORGE FILE: entities/${def.plural}/$id.md=====\n'
+      '${body.trimRight()}\n=====END FORGE FILE=====\n';
+}

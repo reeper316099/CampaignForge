@@ -3,10 +3,12 @@ import 'dart:io';
 import 'package:campaign_forge/data/campaign_repo.dart';
 import 'package:campaign_forge/domain/campaign/provenance.dart';
 import 'package:campaign_forge/domain/format/entity_ref.dart';
+import 'package:campaign_forge/ui/ai_studio/studio_controller.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:path/path.dart' as p;
 
+import '../support/temp_campaign.dart';
 import '../support/ui_harness.dart';
 
 Future<void> _tap(WidgetTester tester, Finder finder) async {
@@ -49,6 +51,50 @@ Future<void> _check(WidgetTester tester, String text) async {
 }
 
 void main() {
+  test('wrapBareEntity wraps a lone entry and leaves anything else alone', () {
+    const entry =
+        '---\nforge: 1\ntype: "npc"\nid: "old-nell"\nname: "N"\n---\nHi\n';
+    expect(
+      wrapBareEntity(genericPack, entry),
+      startsWith('=====FORGE FILE: entities/npcs/old-nell.md=====\n---'),
+    );
+    expect(
+      wrapBareEntity(genericPack, '\uFEFF$entry'),
+      contains('old-nell.md'),
+    );
+    const wrapped = '=====FORGE FILE: entities/npcs/a.md=====\nx\n';
+    expect(wrapBareEntity(genericPack, wrapped), wrapped);
+    expect(wrapBareEntity(genericPack, 'just some words'), 'just some words');
+    final unknown = entry.replaceFirst('"npc"', '"dragon"');
+    expect(wrapBareEntity(genericPack, unknown), unknown);
+  });
+
+  testWidgets('a single .md entry file can be chosen and imported', (
+    tester,
+  ) async {
+    final h = await _open(tester);
+    final file = File(p.join(h.root.path, 'old-nell.md'))
+      ..writeAsStringSync(
+        '---\nforge: 1\ntype: "npc"\nid: "old-nell"\nname: "Old Nell"\n'
+        'summary: "Keeps the lamp."\nvisibility: "dm"\n---\nShe knows.\n',
+      );
+    h.platform.textFile = file.path;
+    await _tap(tester, find.text('Import'));
+    await _tap(tester, find.text('Choose .md or text file…'));
+    for (
+      var i = 0;
+      i < 50 && find.textContaining('Review:').evaluate().isEmpty;
+      i++
+    ) {
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 100)),
+      );
+      await tester.pump();
+    }
+    expect(find.textContaining('Review:'), findsOneWidget);
+    expect(find.textContaining('Old Nell'), findsWidgets);
+  });
+
   testWidgets('the prompt tab builds a prompt and measures it', (tester) async {
     final h = await _open(tester);
     expect(find.textContaining('rough estimate'), findsOneWidget);

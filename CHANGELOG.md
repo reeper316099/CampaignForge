@@ -11,7 +11,8 @@ connections.
 - **Campaigns as plain folders** of Markdown files with a YAML header (the Forge
   Format). Atomic writes, automatic backups and crash recovery.
 - **The AI loop**: a prompt builder that writes the instructions from the game
-  system's pack, a paste importer for many files at once, a validation report, a
+  system's pack, a paste importer for many files at once (also from a chosen `.md` or text
+  file, a zip or a folder), a validation report, a
   diff for every file, per-file accept or skip, "fix request" text for errors,
   and undo for every import.
 - **Two game systems**: Generic, and 5E compatible (SRD 5.2.1) with advisory
@@ -34,4 +35,4 @@ connections.
 - 5E rules checks are advisory and never block a save.
 - Image files keep their EXIF data.
 - Not yet tried with real chatbots; `docs/AI-TRIAL.md` is the procedure.
-- 361 automated tests; see `docs/TEST-REPORT.md` for what was and was not run.
+- 363 automated tests; see `docs/TEST-REPORT.md` for what was and was not run.

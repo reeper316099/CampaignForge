@@ -38,8 +38,14 @@ class FakePlatform extends PlatformServices {
   /// Files "saved" by the user, by name.
   final saved = <String, String>{};
 
+  /// Text or Markdown file "chosen" next.
+  String? textFile;
+
   @override
   Future<String?> pickZip() async => zip;
+
+  @override
+  Future<String?> pickTextFile() async => textFile;
 
   @override
   Future<bool> saveText(String suggestedName, String content) async {

@@ -85,6 +85,14 @@ class _ImportTabState extends State<ImportTab> {
               onPressed: () => unawaited(_studio.checkPaste(_paste.text)),
             ),
             OutlinedButton.icon(
+              icon: const Icon(Icons.description_outlined),
+              label: const Text('Choose .md or text file…'),
+              onPressed: () async {
+                final path = await widget.campaign.platform.pickTextFile();
+                if (path != null) await _studio.checkDropped(path);
+              },
+            ),
+            OutlinedButton.icon(
               icon: const Icon(Icons.folder_zip_outlined),
               label: const Text('Choose zip…'),
               onPressed: () async {
