@@ -11,6 +11,7 @@ import '../../domain/campaign/provenance.dart';
 import '../../domain/export/player_view.dart';
 import '../../domain/format/entity_ref.dart';
 import '../../domain/format/slug.dart';
+import '../../domain/maps/pins.dart';
 import '../../domain/pack/pack_model.dart';
 import '../campaign/campaign_controller.dart';
 import '../common/banners.dart';
@@ -19,6 +20,7 @@ import '../common/dialogs.dart';
 import '../common/links.dart';
 import '../editor/body_editor.dart';
 import '../editor/entry_picker.dart';
+import '../maps/map_viewer.dart';
 import '../theme/tokens.dart';
 import 'badges.dart';
 import 'entity_draft.dart';
@@ -433,6 +435,38 @@ class _EntityPageState extends State<EntityPage> {
     );
   }
 
+  /// The map picture with its pins. [pins] overrides the file's pins (the
+  /// players' preview passes the filtered list).
+  Widget _map({required bool editable, Map<String, Object?>? data}) {
+    final source = data ?? _draft.data;
+    final image = source['image'];
+    return MapPane(
+      files: _c.repo.files,
+      imagePath: image is String && image.isNotEmpty ? image : null,
+      pins: parsePins(source['pins']),
+      summaryOf: (ref) {
+        final parsed = EntityRef.tryParse(ref);
+        final entry = parsed == null ? null : _c.repo.index[parsed];
+        return entry == null
+            ? null
+            : (name: entry.name, summary: entry.summary);
+      },
+      choices: () => [for (final e in _choices()) (ref: e.ref, name: e.name)],
+      onOpen: (ref) => unawaited(_c.openEntry(ref)),
+      onPinsChanged: editable
+          ? (pins) => _draft.setValue('pins', pinsToData(pins))
+          : null,
+      onChooseImage: editable ? () => unawaited(_chooseMapImage()) : null,
+    );
+  }
+
+  Future<void> _chooseMapImage() async {
+    final picked = await _c.platform.pickImages();
+    if (picked.isEmpty) return;
+    final path = await _c.addImageFile(picked.first, folder: 'maps');
+    if (path != null && mounted) _draft.setValue('image', path);
+  }
+
   Widget _editor() => BodyEditor(
     key: ValueKey('body ${_draft.revision}'),
     draft: _draft,
@@ -485,6 +519,8 @@ class _EntityPageState extends State<EntityPage> {
               ],
             ),
           ),
+        if (type.view == 'map')
+          SizedBox(height: 460, child: _map(editable: false, data: data)),
         const SizedBox(height: 12),
         StatView(fields: type.fields, data: data, view: view),
         const SizedBox(height: 12),
@@ -529,7 +565,9 @@ class _EntityPageState extends State<EntityPage> {
         onDragExited: (_) => setState(() => _dropping = false),
         child: LayoutBuilder(
           builder: (context, box) {
-            final panel = _panelOpen ?? box.maxWidth >= 640;
+            // A map needs the room more than the side panel does.
+            final panel =
+                _panelOpen ?? box.maxWidth >= (type.view == 'map' ? 1100 : 640);
             return Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -566,8 +604,15 @@ class _EntityPageState extends State<EntityPage> {
                           builder: (context, main) => Column(
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
-                              _details(type, main.maxHeight * 0.5),
-                              Expanded(child: _editor()),
+                              if (type.view == 'map') ...[
+                                _details(type, main.maxHeight * 0.3),
+                                Expanded(flex: 5, child: _map(editable: true)),
+                                const Divider(height: 1),
+                                Expanded(flex: 2, child: _editor()),
+                              ] else ...[
+                                _details(type, main.maxHeight * 0.5),
+                                Expanded(child: _editor()),
+                              ],
                             ],
                           ),
                         ),

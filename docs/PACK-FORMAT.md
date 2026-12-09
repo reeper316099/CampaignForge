@@ -67,6 +67,18 @@ private `reference/srd.txt`, so CI skips it).
 shown in About. Faction attitudes use the SRD's own three: hostile, indifferent,
 friendly. The encounter view shows only "Total XP from listed creatures".
 
+## Maps and pins
+
+A `map` entry has one picture (`image: "assets/..."`) and a `pins` list. Each pin
+has `label`, and optionally `ref` (`type/slug`), `x` and `y`, `visibility`
+(`dm` or `players`, default `dm`) and `note`. `x` and `y` are fractions of the
+picture, 0.0 across/down from the top left, so pins stay correct at any zoom or
+picture size. A pin with no coordinates, or only one, is "not placed": it waits
+in the tray (AI replies can't see the picture, so they usually leave them out).
+In the players' preview and the player-safe export, any list whose items have a
+`visibility` field keeps only the items marked `players`, so DM-only pins never
+leave the DM's view.
+
 ## Loading
 
 A broken pack is rejected with reasons. An unknown view falls back to `generic`

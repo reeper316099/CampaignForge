@@ -64,7 +64,16 @@ Object? _value(FieldKind kind, Object? value, CanSee canSee) {
       final ref = EntityRef.tryParse(text);
       return ref != null && canSee(ref) ? text : null;
     case (ListKind(:final element), final List<Object?> list):
-      return [for (final item in list) ?_value(element, item, canSee)];
+      // Items that carry their own "who sees it" switch (map pins) are shown
+      // only when it says players. A missing switch means DM only.
+      final gated =
+          element is ObjectKind &&
+          element.fields.any((f) => f.key == 'visibility');
+      return [
+        for (final item in list)
+          if (!gated || (item is Map && item['visibility'] == 'players'))
+            ?_value(element, item, canSee),
+      ];
     case (ObjectKind(:final fields), final Map<String, Object?> map):
       return _fields(fields, map, canSee);
     case (MapKind(value: final inner), final Map<String, Object?> map):
