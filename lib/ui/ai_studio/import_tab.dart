@@ -248,6 +248,17 @@ class _Review extends StatelessWidget {
                   '$invalid with errors · ${s.chosenCount} chosen',
                 ),
               ),
+              if (updates > 0 && s.changedUpdateCount == 0 && fresh == 0)
+                Padding(
+                  padding: const EdgeInsets.only(top: 4),
+                  child: Text(
+                    'Everything in this reply is already in your campaign '
+                    'exactly as written, so there is nothing to replace. If '
+                    'you expected new information, it was probably imported '
+                    'already, or the reply did not contain it.',
+                    style: text.bodySmall,
+                  ),
+                ),
               const SizedBox(height: 8),
               Wrap(
                 spacing: 8,
@@ -602,7 +613,10 @@ class _ItemCardState extends State<_ItemCard> {
           Wrap(
             spacing: 6,
             children: [
-              for (final d in choicesFor(item.kind))
+              for (final d
+                  in item.unchanged
+                      ? const [Decision.skip]
+                      : choicesFor(item.kind))
                 ChoiceChip(
                   label: Text(_decisionLabel(d, item.kind)),
                   selected: choice == d,
