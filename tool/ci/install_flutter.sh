@@ -35,8 +35,14 @@ fi
 case "$FILE" in
   *.tar.xz) tar -xJf "$FILE" -C "$WORK" ;;
   *)
-    # Git Bash on some Windows images has no unzip; bsdtar (tar.exe) reads zips.
-    if command -v unzip >/dev/null; then unzip -q "$FILE" -d "$WORK"; else tar -xf "$FILE" -C "$WORK"; fi ;;
+    # Git Bash on some Windows images has no unzip, and its tar is GNU tar
+    # (cannot read zips). PowerShell can.
+    if command -v unzip >/dev/null; then
+      unzip -q "$FILE" -d "$WORK"
+    else
+      powershell -NoProfile -Command \
+        "Expand-Archive -LiteralPath '$(cygpath -w "$FILE")' -DestinationPath '$(cygpath -w "$WORK")' -Force"
+    fi ;;
 esac
 
 BIN="$WORK/flutter/bin"
