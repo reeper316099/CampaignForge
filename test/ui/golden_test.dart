@@ -83,5 +83,40 @@ void main() {
         matchesGoldenFile('goldens/stat_block_${theme.name}.png'),
       );
     }, skip: !Platform.isMacOS);
+
+    testWidgets('import report ${theme.name}', (tester) async {
+      final h = await Harness.create(tester, sample: true, theme: theme);
+      await h.pump(tester);
+      tester.view.physicalSize = const Size(1600, 1100);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await h.openSample(tester);
+      h.app.campaign!.go(const StudioSection());
+      await settle(tester);
+      await tester.tap(find.text('Import'));
+      await settle(tester);
+      await tester.enterText(
+        find.byType(TextField).first,
+        File('test/fixtures/ai-responses/bad.txt').readAsStringSync(),
+      );
+      await tester.pump();
+      await tester.tap(find.text('Check pasted reply'));
+      await settle(tester);
+      for (
+        var i = 0;
+        i < 50 && find.textContaining('Review:').evaluate().isEmpty;
+        i++
+      ) {
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 100)),
+        );
+        await tester.pump();
+      }
+      await tester.pump(const Duration(milliseconds: 600));
+      await expectLater(
+        find.byType(MaterialApp),
+        matchesGoldenFile('goldens/import_report_${theme.name}.png'),
+      );
+    }, skip: !Platform.isMacOS);
   }
 }

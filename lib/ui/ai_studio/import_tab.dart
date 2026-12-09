@@ -351,11 +351,13 @@ class _Section extends StatelessWidget {
             children: [
               Icon(icon, size: 18),
               const SizedBox(width: 6),
-              Semantics(
-                header: true,
-                child: Text(
-                  title,
-                  style: Theme.of(context).textTheme.titleSmall,
+              Expanded(
+                child: Semantics(
+                  header: true,
+                  child: Text(
+                    title,
+                    style: Theme.of(context).textTheme.titleSmall,
+                  ),
                 ),
               ),
             ],

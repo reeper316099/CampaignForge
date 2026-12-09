@@ -228,10 +228,14 @@ class _PromptTabState extends State<PromptTab> {
             'Importing such a reply warns you, but check the differences.',
           ),
         const SizedBox(height: 8),
-        Row(
+        // A Wrap, so large text sizes move "characters" down instead of
+        // running off the edge of the narrow form.
+        Wrap(
+          crossAxisAlignment: WrapCrossAlignment.center,
+          spacing: 8,
+          runSpacing: 4,
           children: [
             const Text('Warn above'),
-            const SizedBox(width: 8),
             SizedBox(
               width: 100,
               child: TextField(
@@ -242,7 +246,6 @@ class _PromptTabState extends State<PromptTab> {
                 onTapOutside: (_) => _setLimit(_limit.text),
               ),
             ),
-            const SizedBox(width: 8),
             const Text('characters'),
           ],
         ),

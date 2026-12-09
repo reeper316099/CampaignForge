@@ -1,3 +1,4 @@
+import 'package:appflowy_editor/appflowy_editor.dart';
 import 'package:campaign_forge/domain/format/markdown/parser.dart';
 import 'package:campaign_forge/domain/format/markdown/writer.dart';
 import 'package:campaign_forge/ui/editor/bridge.dart';
@@ -28,5 +29,29 @@ void main() {
     expect(text, isNotNull);
     // Generous, because test mode is several times slower than a release build.
     expect(save.elapsedMilliseconds, lessThan(2000));
+  });
+
+  // One typed letter in the middle of a 20,000-word entry: the editor model's
+  // share of a keystroke. Drawing the text on screen is extra and is not timed.
+  test('typing into a 20,000-word body stays fast per keystroke', () async {
+    final paragraph = List.filled(100, 'word').join(' ');
+    final source = List.filled(200, paragraph).join('\n\n');
+    final editor = EditorState(
+      document: documentFromBlocks(parseMarkdown(source).blocks, (r) => r.slug),
+    );
+    final node = editor.document.root.children[100];
+    final times = <int>[];
+    for (var i = 0; i < 200; i++) {
+      final watch = Stopwatch()..start();
+      await editor.apply(editor.transaction..insertText(node, 50 + i, 'x'));
+      times.add(watch.elapsedMicroseconds);
+    }
+    times.sort();
+    // ignore: avoid_print
+    print(
+      'typing: median ${times[100]} us, worst ${times.last} us per keystroke',
+    );
+    // A frame is about 16,000 us; stay well inside it even in test mode.
+    expect(times[190], lessThan(8000));
   });
 }
