@@ -13,6 +13,7 @@ import '../domain/format/issue.dart';
 import '../domain/format/paths.dart';
 import '../domain/format/yaml_subset.dart';
 import '../domain/importing/import_session.dart';
+import '../domain/importing/loose_files.dart';
 import '../domain/importing/zip_safe.dart';
 import '../domain/pack/pack_model.dart';
 import 'campaign_files.dart';
@@ -64,10 +65,15 @@ RawImport _assemble(
   String label,
   List<UnpackedFile> unpacked,
   List<Issue> issues,
+  PackDefinition? pack,
 ) {
   final files = <RawFile>[];
   final images = <String, Uint8List>{};
   final input = StringBuffer();
+  final taken = <String>{
+    for (final f in unpacked)
+      if (f.role == IntakeRole.entity) f.path.toLowerCase(),
+  };
   for (final file in unpacked..sort((a, b) => a.path.compareTo(b.path))) {
     if (file.role == IntakeRole.image) {
       images[file.path] = file.bytes;
@@ -75,9 +81,35 @@ RawImport _assemble(
     }
     try {
       final text = utf8.decode(file.bytes);
-      files.add(RawFile(file.path, text));
+      var path = file.path;
+      if (file.role == IntakeRole.loose) {
+        final home = pack == null ? null : entityPathFor(pack, text);
+        if (home == null) {
+          issues.add(
+            Issue.info(
+              'import.loose',
+              'ignored "${file.path}": its header has no known type and id',
+            ),
+          );
+          continue;
+        }
+        if (!taken.add(home.toLowerCase())) {
+          issues.add(
+            Issue.error(
+              'import.loose-duplicate',
+              'skipped "${file.path}": "$home" is already in this import',
+            ),
+          );
+          continue;
+        }
+        issues.add(
+          Issue.info('import.loose', 'filed "${file.path}" as "$home"'),
+        );
+        path = home;
+      }
+      files.add(RawFile(path, text));
       input.write(
-        '=====FORGE FILE: ${file.path}=====\n${text.trimRight()}\n'
+        '=====FORGE FILE: $path=====\n${text.trimRight()}\n'
         '=====END FORGE FILE=====\n\n',
       );
     } on FormatException {
@@ -105,6 +137,7 @@ RawImport readZipImport(
   String path, {
   IntakeLimits limits = const IntakeLimits(),
   void Function(int done, int total)? onProgress,
+  PackDefinition? pack,
 }) {
   final label = p.basename(path);
   try {
@@ -118,7 +151,7 @@ RawImport readZipImport(
       limits: limits,
       onProgress: onProgress,
     );
-    return _assemble(ImportSource.zip, label, files, issues);
+    return _assemble(ImportSource.zip, label, files, issues, pack);
   } on ZipRefused catch (e) {
     return _refused(ImportSource.zip, label, e.reason);
   } on FileSystemException catch (e) {
@@ -130,6 +163,7 @@ RawImport readZipImport(
 RawImport readFolderImport(
   String path, {
   IntakeLimits limits = const IntakeLimits(),
+  PackDefinition? pack,
 }) {
   final label = p.basename(path);
   RawImport refuse(String why) => _refused(ImportSource.folder, label, why);
@@ -199,7 +233,7 @@ RawImport readFolderImport(
       }
       unpacked.add((path: relative, role: role, bytes: file.readAsBytesSync()));
     }
-    return _assemble(ImportSource.folder, label, unpacked, issues);
+    return _assemble(ImportSource.folder, label, unpacked, issues, pack);
   } on FileSystemException catch (e) {
     return refuse(e.message);
   }
@@ -208,9 +242,11 @@ RawImport readFolderImport(
 /// Top-level closure builders, so only sendable values are captured.
 RawImport Function(void Function(({int done, int total}))) _zipTask(
   String path,
+  PackDefinition? pack,
 ) =>
     (report) => readZipImport(
       path,
+      pack: pack,
       onProgress: (done, total) {
         if (done % 50 == 0 || done == total) {
           report((done: done, total: total));
@@ -221,16 +257,27 @@ RawImport Function(void Function(({int done, int total}))) _zipTask(
 /// [readZipImport] off the UI thread. Returns null if cancelled.
 Future<RawImport?> readZipInBackground(
   String path, {
+  PackDefinition? pack,
   void Function(({int done, int total}))? onProgress,
   CancelToken? cancel,
-}) => runBlockedWorker(_zipTask(path), onProgress: onProgress, cancel: cancel);
+}) => runBlockedWorker(
+  _zipTask(path, pack),
+  onProgress: onProgress,
+  cancel: cancel,
+);
 
-RawImport Function(void Function(Object?)) _folderTask(String path) =>
-    (_) => readFolderImport(path);
+RawImport Function(void Function(Object?)) _folderTask(
+  String path,
+  PackDefinition? pack,
+) =>
+    (_) => readFolderImport(path, pack: pack);
 
 /// [readFolderImport] off the UI thread. Returns null if cancelled.
-Future<RawImport?> readFolderInBackground(String path, {CancelToken? cancel}) =>
-    runBlockedWorker(_folderTask(path), cancel: cancel);
+Future<RawImport?> readFolderInBackground(
+  String path, {
+  PackDefinition? pack,
+  CancelToken? cancel,
+}) => runBlockedWorker(_folderTask(path, pack), cancel: cancel);
 
 /// The campaign's own watchlist if it has a readable one, else the pack's.
 List<String> watchlistFor(CampaignFiles files, PackDefinition pack) {

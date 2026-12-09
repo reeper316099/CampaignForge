@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **Choose folder** and **Choose zip** now accept a plain folder of `.md` files
+  (any layout, any depth): each file is filed under the type and id in its
+  header, and files without one are listed as ignored. Previously only the
+  campaign's own `entities/<type>/<id>.md` layout worked.
 - Importing files that already exist is easier: the review shows how many are
   new, changed and unchanged (identical files are marked and need no action),
   and **Replace all N changed** (with a confirmation) and **Skip all** save

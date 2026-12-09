@@ -14,6 +14,7 @@ import '../../data/network_block.dart';
 import '../../domain/format/entity_ref.dart';
 import '../../domain/importing/fix_request.dart';
 import '../../domain/importing/import_session.dart';
+import '../../domain/importing/loose_files.dart';
 import '../../domain/importing/plan.dart';
 import '../../domain/pack/pack_model.dart';
 import '../../domain/prompting/context_pack.dart';
@@ -319,6 +320,7 @@ class StudioController extends ChangeNotifier {
     return _review(
       () => readZipInBackground(
         path,
+        pack: repo.pack,
         cancel: cancel,
         onProgress: (p) {
           stage = ImportReading(path, done: p.done, total: p.total);
@@ -332,7 +334,10 @@ class StudioController extends ChangeNotifier {
   /// Checks a folder.
   Future<void> checkFolder(String path) {
     final cancel = _cancel = CancelToken();
-    return _review(() => readFolderInBackground(path, cancel: cancel), path);
+    return _review(
+      () => readFolderInBackground(path, pack: repo.pack, cancel: cancel),
+      path,
+    );
   }
 
   /// Checks whatever was dropped: a zip, a folder or a text file.
@@ -505,20 +510,9 @@ const int maxPasteBytesForFiles = 2 * 1024 * 1024;
 /// Anything else is returned unchanged and checked as it is.
 String wrapBareEntity(PackDefinition pack, String text) {
   if (text.contains('=====FORGE FILE:')) return text;
+  final path = entityPathFor(pack, text);
+  if (path == null) return text;
   final body = text.startsWith('\uFEFF') ? text.substring(1) : text;
-  final lines = body.replaceAll('\r\n', '\n').split('\n');
-  if (lines.isEmpty || lines.first.trim() != '---') return text;
-  String? type;
-  String? id;
-  for (final line in lines.skip(1)) {
-    if (line.trim() == '---') break;
-    final m = RegExp(r'^(type|id):\s*"?([^"\s]+)"?\s*$').firstMatch(line);
-    if (m == null) continue;
-    if (m[1] == 'type') type = m[2];
-    if (m[1] == 'id') id = m[2];
-  }
-  final def = type == null ? null : pack.type(type);
-  if (def == null || id == null) return text;
-  return '=====FORGE FILE: entities/${def.plural}/$id.md=====\n'
-      '${body.trimRight()}\n=====END FORGE FILE=====\n';
+  return '=====FORGE FILE: $path=====\n${body.trimRight()}\n'
+      '=====END FORGE FILE=====\n';
 }

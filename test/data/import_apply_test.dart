@@ -378,6 +378,39 @@ void main() {
       skip: Platform.isWindows ? 'creating links needs extra rights' : null,
     );
 
+    test('a folder of loose .md files is filed by their headers', () async {
+      final repo = await newCampaign();
+      final src = tempFolder();
+      File(p.join(src.path, 'notes/people/ada-notes.md'))
+        ..parent.createSync(recursive: true)
+        ..writeAsStringSync(_file('ada'));
+      File(p.join(src.path, 'bob.md')).writeAsStringSync(_file('bob'));
+      File(p.join(src.path, 'README.md')).writeAsStringSync('Just words.');
+      File(p.join(src.path, 'again/bob.md')).createSync(recursive: true);
+      File(p.join(src.path, 'again/bob.md')).writeAsStringSync(_file('bob'));
+      final raw = await readFolderInBackground(src.path, pack: repo.pack);
+      expect(
+        raw?.files.map((f) => f.path),
+        unorderedEquals(['entities/npcs/ada.md', 'entities/npcs/bob.md']),
+      );
+      expect(
+        raw?.issues.map((i) => i.code),
+        containsAll(['import.loose', 'import.loose-duplicate']),
+      );
+      final s = await _prepare(repo, raw!);
+      expect(s.items.map((i) => i.kind), everyElement(ItemKind.fresh));
+    });
+
+    test('a zip of loose .md files is filed the same way', () async {
+      final repo = await newCampaign();
+      final path = p.join(tempFolder().path, 'notes.zip');
+      File(path).writeAsBytesSync(
+        buildZip([ZipItem.text('export/ada.md', _file('ada'))]),
+      );
+      final raw = await readZipInBackground(path, pack: repo.pack);
+      expect(raw?.files.map((f) => f.path), ['entities/npcs/ada.md']);
+    });
+
     test('a non-UTF-8 file is an invalid item, not a crash', () async {
       final repo = await newCampaign();
       final src = tempFolder();

@@ -48,6 +48,10 @@ enum IntakeRole {
   /// A picture under `assets/`.
   image,
 
+  /// A Markdown file outside the campaign layout; it is imported only if its
+  /// front matter says where it belongs.
+  loose,
+
   /// Not imported.
   ignored,
 }
@@ -68,6 +72,9 @@ final RegExp _imageName = RegExp(
   }
   if (parts.length >= 2 && parts[0] == 'assets' && _imageName.hasMatch(path)) {
     return (role: IntakeRole.image, why: null);
+  }
+  if (path.toLowerCase().endsWith('.md')) {
+    return (role: IntakeRole.loose, why: null);
   }
   return (role: IntakeRole.ignored, why: 'not an entity or an image');
 }
