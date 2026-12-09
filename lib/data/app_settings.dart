@@ -26,7 +26,12 @@ typedef WindowBounds = ({double x, double y, double width, double height});
 /// Immutable settings value.
 class AppSettings {
   /// Creates settings; the defaults are what a first launch uses.
-  const AppSettings({this.theme = ThemeChoice.system, this.windowBounds});
+  const AppSettings({
+    this.theme = ThemeChoice.system,
+    this.windowBounds,
+    this.campaignsFolder,
+    this.enabledPacks = const {},
+  });
 
   /// Reads settings from decoded JSON, ignoring anything with the wrong shape.
   factory AppSettings.fromJson(Map<String, Object?> json) {
@@ -49,6 +54,14 @@ class AppSettings {
       theme:
           ThemeChoice.values.asNameMap()[json['theme']] ?? ThemeChoice.system,
       windowBounds: parsed,
+      campaignsFolder: switch (json['campaignsFolder']) {
+        final String s when s.isNotEmpty => s,
+        _ => null,
+      },
+      enabledPacks: switch (json['enabledPacks']) {
+        final List<Object?> l => l.whereType<String>().toSet(),
+        _ => const {},
+      },
     );
   }
 
@@ -58,16 +71,30 @@ class AppSettings {
   /// Saved window rectangle, or null before the first save.
   final WindowBounds? windowBounds;
 
+  /// Where new campaigns go; null means the default folder in Documents.
+  final String? campaignsFolder;
+
+  /// User-added packs the user has looked at and switched on.
+  final Set<String> enabledPacks;
+
   /// Returns a copy with the given values replaced.
-  AppSettings copyWith({ThemeChoice? theme, WindowBounds? windowBounds}) =>
-      AppSettings(
-        theme: theme ?? this.theme,
-        windowBounds: windowBounds ?? this.windowBounds,
-      );
+  AppSettings copyWith({
+    ThemeChoice? theme,
+    WindowBounds? windowBounds,
+    String? campaignsFolder,
+    Set<String>? enabledPacks,
+  }) => AppSettings(
+    theme: theme ?? this.theme,
+    windowBounds: windowBounds ?? this.windowBounds,
+    campaignsFolder: campaignsFolder ?? this.campaignsFolder,
+    enabledPacks: enabledPacks ?? this.enabledPacks,
+  );
 
   /// Converts to JSON-ready data.
   Map<String, Object?> toJson() => {
     'theme': theme.name,
+    'campaignsFolder': ?campaignsFolder,
+    if (enabledPacks.isNotEmpty) 'enabledPacks': enabledPacks.toList()..sort(),
     if (windowBounds case final b?)
       'window': {'x': b.x, 'y': b.y, 'width': b.width, 'height': b.height},
   };

@@ -11,3 +11,6 @@ build/
 *.iml
 .idea/
 .DS_Store
+
+# Written by failed golden tests
+test/ui/failures/

@@ -1,0 +1,44 @@
+{
+  "creature/gutterglass-skitterer": {
+    "origin": "ai-reviewed",
+    "importId": "sample-import",
+    "createdAt": "2026-11-20T10:00:00.000Z",
+    "acceptedAt": "2026-11-20T10:00:00.000Z",
+    "contentHash": "9050e43676249029583af63f5d5d9a9601ad81982a3fc5eef7eab6bdb912897b"
+  },
+  "faction/ash-lanterns": {
+    "origin": "ai-draft",
+    "importId": "sample-import",
+    "createdAt": "2026-11-20T10:00:00.000Z",
+    "acceptedAt": "2026-11-20T10:00:00.000Z",
+    "contentHash": "ff2fdeaba4853ecf1cdcdb774dc5468fe246051beb7520c413960273eb4010a0"
+  },
+  "item/tide-lantern": {
+    "origin": "ai-draft",
+    "importId": "sample-import",
+    "createdAt": "2026-11-20T10:00:00.000Z",
+    "acceptedAt": "2026-11-20T10:00:00.000Z",
+    "contentHash": "d98a0a099f9ddb7a6c68d48a3d82536b1d8c7532dfd6fef691a775e9381685b0"
+  },
+  "location/low-quay": {
+    "origin": "ai-draft",
+    "importId": "sample-import",
+    "createdAt": "2026-11-20T10:00:00.000Z",
+    "acceptedAt": "2026-11-20T10:00:00.000Z",
+    "contentHash": "9272e95e25ff57bfbe052acdbc3e0a098159b8c41673ec826c22477f6223d7d0"
+  },
+  "npc/the-tallyman": {
+    "origin": "ai-draft",
+    "importId": "sample-import",
+    "createdAt": "2026-11-20T10:00:00.000Z",
+    "acceptedAt": "2026-11-20T10:00:00.000Z",
+    "contentHash": "c3f03aebf50bea989a0edcc08665e3734b645dfd4240e4c9e71a65ef34d3e6c8"
+  },
+  "quest/the-missing-ledger": {
+    "origin": "ai-reviewed",
+    "importId": "sample-import",
+    "createdAt": "2026-11-20T10:00:00.000Z",
+    "acceptedAt": "2026-11-20T10:00:00.000Z",
+    "contentHash": "0000000000000000000000000000000000000000000000000000000000000000"
+  }
+}

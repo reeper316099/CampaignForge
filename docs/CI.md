@@ -18,3 +18,11 @@ The steps are plain `run:` commands plus `actions/checkout`. This has **not been
 run on Gitea**. A runner needs labels matching `ubuntu-24.04`, `windows-2025` and
 `macos-15` (or edit the matrix), plus `bash`, `curl`, `git`, `tar` and `unzip`.
 The Linux job also needs `sudo` for `apt-get`.
+
+## Screen tests
+
+- **Golden tests** (`test/ui/golden_test.dart`) compare screenshots pixel by
+  pixel. They run on macOS only, because rendering differs between systems. After
+  an intended visual change, run `flutter test --update-goldens test/ui` and look
+  at the new images before committing them. Text appears as blocks in them.
+- Tests time out after 90 seconds (`dart_test.yaml`), so a hang fails quickly.

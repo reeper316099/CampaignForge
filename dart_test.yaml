@@ -1,0 +1,2 @@
+# A hung test fails after this long instead of Flutter's default 10 minutes.
+timeout: 90s

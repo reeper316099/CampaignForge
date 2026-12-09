@@ -1,0 +1,13 @@
+forge: 1
+id: "6f0c1d2e-8a4b-4c7d-9e1f-2a3b4c5d6e7f"
+title: "The Salt Ledger"
+pack: "generic"
+pack_version: 1
+created: "2026-11-02T18:00:00.000Z"
+description: "A harbor town runs on debts nobody will admit to."
+brief:
+  setting: "Saltmarrow, a tidal port of stilted houses and rope bridges."
+  tone: "Damp intrigue with room for jokes."
+  party: {size: 4, level: 2}
+  themes: ["debt", "loyalty", "the sea"]
+  avoid: ["harm to children"]

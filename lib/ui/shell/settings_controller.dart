@@ -33,6 +33,20 @@ class SettingsController extends ChangeNotifier {
   Future<void> setWindowBounds(WindowBounds bounds) =>
       _apply(_settings.copyWith(windowBounds: bounds));
 
+  /// Chooses where new campaigns are created.
+  Future<void> setCampaignsFolder(String folder) =>
+      _apply(_settings.copyWith(campaignsFolder: folder));
+
+  /// Switches a user-added pack on or off.
+  Future<void> setPackEnabled(String id, {required bool enabled}) => _apply(
+    _settings.copyWith(
+      enabledPacks: {
+        ..._settings.enabledPacks.where((p) => p != id),
+        if (enabled) id,
+      },
+    ),
+  );
+
   /// Hides the current problem message.
   void dismissProblem() {
     _problem = null;

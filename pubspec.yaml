@@ -10,6 +10,7 @@ environment:
 # Versions are exact on purpose; change them deliberately and commit the lock file.
 dependencies:
   crypto: 3.0.8
+  file_selector: 1.1.0
   flutter:
     sdk: flutter
   markdown: 7.3.1

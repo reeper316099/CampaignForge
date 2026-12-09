@@ -1,25 +1,30 @@
-/// App root: themes, keyboard shortcuts, menu bar and problem banner.
+/// App root: themes, keyboard shortcuts, menu bar and the current screen.
 library;
 
 import 'dart:async';
+import 'dart:ui';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../data/app_settings.dart';
+import '../campaign/campaign_page.dart';
+import '../common/banners.dart';
 import '../dashboard/dashboard_page.dart';
+import '../dashboard/new_campaign_dialog.dart';
 import '../theme/theme.dart';
-import 'settings_controller.dart';
+import 'app_controller.dart';
+import 'command_palette.dart';
 import 'settings_dialog.dart';
 
 /// The whole application below `runApp`.
 class CampaignForgeApp extends StatefulWidget {
-  /// Creates the app around loaded settings.
-  const CampaignForgeApp({required this.controller, super.key});
+  /// Creates the app around its controller.
+  const CampaignForgeApp({required this.app, super.key});
 
-  /// Live settings.
-  final SettingsController controller;
+  /// State and actions.
+  final AppController app;
 
   @override
   State<CampaignForgeApp> createState() => _CampaignForgeAppState();
@@ -28,27 +33,85 @@ class CampaignForgeApp extends StatefulWidget {
 class _CampaignForgeAppState extends State<CampaignForgeApp> {
   // Lets menu items and shortcuts open dialogs from above the Navigator.
   final _navigator = GlobalKey<NavigatorState>();
-  bool _settingsOpen = false;
+  final _searchFocus = FocusNode();
+  late final AppLifecycleListener _lifecycle;
+  bool _dialogOpen = false;
 
-  /// Opens settings once, even if the shortcut is pressed repeatedly.
-  Future<void> _openSettings() async {
-    final context = _navigator.currentContext;
-    if (context == null || _settingsOpen) return;
-    _settingsOpen = true;
-    await showSettingsDialog(context, widget.controller);
-    _settingsOpen = false;
+  AppController get _app => widget.app;
+
+  @override
+  void initState() {
+    super.initState();
+    _lifecycle = AppLifecycleListener(
+      // Catch up on files changed while the window was in the background.
+      onResume: () =>
+          unawaited(_app.campaign?.rescan() ?? _app.refreshDashboard()),
+      onExitRequested: () async {
+        await _app.rememberOpenCampaign();
+        return AppExitResponse.exit;
+      },
+    );
   }
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    _searchFocus.dispose();
+    super.dispose();
+  }
+
+  /// Opens one app-level dialog at a time, however often the key is pressed.
+  Future<void> _dialog(Future<void> Function(BuildContext) show) async {
+    final context = _navigator.currentState?.overlay?.context;
+    if (context == null || _dialogOpen) return;
+    _dialogOpen = true;
+    await show(context);
+    _dialogOpen = false;
+  }
+
+  void _openSettings() =>
+      unawaited(_dialog((context) => showSettingsDialog(context, _app)));
 
   /// Flips between light and dark.
   void _toggleTheme() {
     final context = _navigator.currentContext;
     if (context == null) return;
     unawaited(
-      widget.controller.toggleTheme(
+      _app.settings.toggleTheme(
         currentlyDark: Theme.of(context).brightness == Brightness.dark,
       ),
     );
   }
+
+  void _newCampaign() {
+    if (_app.campaign != null) return;
+    unawaited(_dialog((context) => showNewCampaignDialog(context, _app)));
+  }
+
+  void _openFolder() {
+    if (_app.campaign != null) return;
+    unawaited(openExistingCampaign(_app));
+  }
+
+  void _palette() {
+    final campaign = _app.campaign;
+    if (campaign == null) {
+      _searchFocus.requestFocus();
+      return;
+    }
+    unawaited(
+      _dialog(
+        (context) => showCommandPalette(
+          context,
+          campaign,
+          onToggleTheme: _toggleTheme,
+          onClose: () => unawaited(_app.close()),
+        ),
+      ),
+    );
+  }
+
+  void _playersView() => _app.campaign?.togglePlayersView();
 
   @override
   Widget build(BuildContext context) {
@@ -56,23 +119,45 @@ class _CampaignForgeAppState extends State<CampaignForgeApp> {
     // Cmd on macOS, Ctrl elsewhere.
     SingleActivator key(LogicalKeyboardKey k, {bool shift = false}) =>
         SingleActivator(k, meta: mac, control: !mac, shift: shift);
+    final commands = <(String, String, SingleActivator, VoidCallback)>[
+      ('File', 'New campaign', key(LogicalKeyboardKey.keyN), _newCampaign),
+      (
+        'File',
+        'Open campaign folder…',
+        key(LogicalKeyboardKey.keyO),
+        _openFolder,
+      ),
+      ('View', 'Search', key(LogicalKeyboardKey.keyK), _palette),
+      (
+        'View',
+        'Players view',
+        key(LogicalKeyboardKey.keyP, shift: true),
+        _playersView,
+      ),
+      (
+        'View',
+        'Toggle theme',
+        key(LogicalKeyboardKey.keyL, shift: true),
+        _toggleTheme,
+      ),
+    ];
     final settingsKey = key(LogicalKeyboardKey.comma);
-    final themeKey = key(LogicalKeyboardKey.keyL, shift: true);
 
     final Widget app = ListenableBuilder(
-      listenable: widget.controller,
+      listenable: Listenable.merge([_app, _app.settings]),
       builder: (context, _) {
         final reduceMotion = View.of(context)
             .platformDispatcher
             .accessibilityFeatures
             .disableAnimations;
+        final campaign = _app.campaign;
         return MaterialApp(
           title: 'Campaign Forge',
           debugShowCheckedModeBanner: false,
           navigatorKey: _navigator,
           theme: buildForgeTheme(Brightness.light),
           darkTheme: buildForgeTheme(Brightness.dark),
-          themeMode: switch (widget.controller.settings.theme) {
+          themeMode: switch (_app.settings.settings.theme) {
             ThemeChoice.system => ThemeMode.system,
             ThemeChoice.light => ThemeMode.light,
             ThemeChoice.dark => ThemeMode.dark,
@@ -80,27 +165,49 @@ class _CampaignForgeAppState extends State<CampaignForgeApp> {
           themeAnimationDuration: reduceMotion ? Duration.zero : forgeMotion,
           builder: (context, child) => Column(
             children: [
-              if (widget.controller.problem case final problem?)
-                MaterialBanner(
-                  leading: const Icon(Icons.error_outline),
-                  content: Text(problem),
-                  actions: [
-                    TextButton(
-                      onPressed: widget.controller.dismissProblem,
-                      child: const Text('Dismiss'),
-                    ),
-                  ],
+              if (_app.settings.problem case final problem?)
+                NoticeBanner(
+                  message: problem,
+                  onAction: _app.settings.dismissProblem,
                 ),
               Expanded(child: child ?? const SizedBox.shrink()),
             ],
           ),
-          home: DashboardPage(onOpenSettings: () => unawaited(_openSettings())),
+          home: campaign == null
+              ? DashboardPage(
+                  app: _app,
+                  onOpenSettings: _openSettings,
+                  searchFocus: _searchFocus,
+                )
+              : CampaignPage(
+                  campaign: campaign,
+                  onBack: () => unawaited(_app.close()),
+                  onPalette: _palette,
+                  onOpenSettings: _openSettings,
+                  searchFocus: _searchFocus,
+                ),
         );
       },
     );
 
     // macOS shows these in its system menu bar; other systems only need keys.
     if (mac) {
+      PlatformMenu menu(String label) => PlatformMenu(
+        label: label,
+        menus: [
+          for (final (group, name, shortcut, run) in commands)
+            if (group == label)
+              PlatformMenuItem(
+                label: name,
+                shortcut: shortcut,
+                onSelected: run,
+              ),
+          if (label == 'View')
+            const PlatformProvidedMenuItem(
+              type: PlatformProvidedMenuItemType.toggleFullScreen,
+            ),
+        ],
+      );
       return PlatformMenuBar(
         menus: [
           PlatformMenu(
@@ -112,7 +219,7 @@ class _CampaignForgeAppState extends State<CampaignForgeApp> {
               PlatformMenuItem(
                 label: 'Settings…',
                 shortcut: settingsKey,
-                onSelected: () => unawaited(_openSettings()),
+                onSelected: _openSettings,
               ),
               const PlatformProvidedMenuItem(
                 type: PlatformProvidedMenuItemType.hide,
@@ -122,19 +229,8 @@ class _CampaignForgeAppState extends State<CampaignForgeApp> {
               ),
             ],
           ),
-          PlatformMenu(
-            label: 'View',
-            menus: [
-              PlatformMenuItem(
-                label: 'Toggle theme',
-                shortcut: themeKey,
-                onSelected: _toggleTheme,
-              ),
-              const PlatformProvidedMenuItem(
-                type: PlatformProvidedMenuItemType.toggleFullScreen,
-              ),
-            ],
-          ),
+          menu('File'),
+          menu('View'),
           const PlatformMenu(
             label: 'Window',
             menus: [
@@ -152,8 +248,8 @@ class _CampaignForgeAppState extends State<CampaignForgeApp> {
     }
     return CallbackShortcuts(
       bindings: {
-        settingsKey: () => unawaited(_openSettings()),
-        themeKey: _toggleTheme,
+        settingsKey: _openSettings,
+        for (final (_, _, shortcut, run) in commands) shortcut: run,
       },
       child: Focus(autofocus: true, child: app),
     );

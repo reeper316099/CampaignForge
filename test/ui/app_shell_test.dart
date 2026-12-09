@@ -1,98 +1,85 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:campaign_forge/data/app_settings.dart';
-import 'package:campaign_forge/ui/shell/app_shell.dart';
-import 'package:campaign_forge/ui/shell/settings_controller.dart';
-import 'package:campaign_forge/ui/shell/window_setup.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Records saves in memory; widget tests can't await real file IO easily.
-class _MemoryStore implements SettingsStore {
-  final saved = <AppSettings>[];
-  bool fail = false;
+import '../support/ui_harness.dart';
 
-  @override
-  File get file => File('unused');
+/// Brightness the visible page is drawn with.
+Brightness _brightness(WidgetTester tester) =>
+    Theme.of(tester.element(find.byType(Scaffold).first)).brightness;
 
-  @override
-  Future<({AppSettings settings, String? warning})> load() async =>
-      (settings: const AppSettings(), warning: null);
-
-  @override
-  Future<void> save(AppSettings settings) async {
-    if (fail) throw const FileSystemException('disk full');
-    saved.add(settings);
-  }
+/// Presses Ctrl (and Shift) with [key].
+Future<void> ctrl(
+  WidgetTester tester,
+  LogicalKeyboardKey key, {
+  bool shift = false,
+}) async {
+  await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+  if (shift) await tester.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
+  await tester.sendKeyEvent(key);
+  if (shift) await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
+  await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+  await settle(tester);
 }
 
 void main() {
-  late _MemoryStore store;
-  late SettingsController controller;
-
-  setUp(() {
-    store = _MemoryStore();
-    controller = SettingsController(store, const AppSettings());
-  });
-
-  /// Pumps the app at the minimum window size.
-  Future<void> pumpApp(WidgetTester tester) async {
-    tester.view
-      ..physicalSize = minimumWindowSize
-      ..devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
-    await tester.pumpWidget(CampaignForgeApp(controller: controller));
-  }
-
-  /// Brightness the visible page is drawn with.
-  Brightness brightness(WidgetTester tester) =>
-      Theme.of(tester.element(find.byType(Scaffold))).brightness;
-
-  testWidgets('shows the empty dashboard with the three steps', (tester) async {
-    await pumpApp(tester);
-    expect(find.text('No campaigns yet'), findsOneWidget);
-    expect(find.textContaining('1. Generate'), findsOneWidget);
-    expect(find.textContaining('3. Review'), findsOneWidget);
-  });
-
   testWidgets('choosing Dark in settings applies and saves it', (tester) async {
-    await pumpApp(tester);
+    final h = await Harness.create(tester, theme: ThemeChoice.light);
+    await h.pump(tester);
     await tester.tap(find.byTooltip('Settings'));
-    await tester.pumpAndSettle();
+    await settle(tester);
     await tester.tap(find.text('Dark'));
-    await tester.pumpAndSettle();
-    expect(brightness(tester), Brightness.dark);
-    expect(store.saved.single.theme, ThemeChoice.dark);
+    await settle(tester);
+    expect(_brightness(tester), Brightness.dark);
+    expect(
+      File('${h.root.path}/settings.json').readAsStringSync(),
+      contains('"dark"'),
+    );
   });
 
-  testWidgets('Ctrl+Shift+L toggles the theme', (tester) async {
-    await pumpApp(tester);
-    final before = brightness(tester);
-    await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
-    await tester.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
-    await tester.sendKeyEvent(LogicalKeyboardKey.keyL);
-    await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
-    await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
-    await tester.pumpAndSettle();
-    expect(brightness(tester), isNot(before));
+  testWidgets('keyboard shortcuts', (tester) async {
+    final h = await Harness.create(tester, sample: true);
+    await h.pump(tester);
+    await ctrl(tester, LogicalKeyboardKey.keyL, shift: true);
+    expect(_brightness(tester), Brightness.light);
+    await ctrl(tester, LogicalKeyboardKey.keyN);
+    expect(find.text('Game system'), findsOneWidget);
+    await tester.tap(find.text('Cancel'));
+    await settle(tester);
+    await h.openSample(tester);
+    await ctrl(tester, LogicalKeyboardKey.keyP, shift: true);
+    expect(h.app.campaign?.playersView, isTrue);
+    await ctrl(tester, LogicalKeyboardKey.keyK);
+    expect(find.text('Search entries and commands'), findsOneWidget);
   }, variant: TargetPlatformVariant.only(TargetPlatform.windows));
 
-  testWidgets('a failed save is shown and can be dismissed', (tester) async {
-    await pumpApp(tester);
-    store.fail = true;
-    await controller.setTheme(ThemeChoice.light);
-    await tester.pumpAndSettle();
+  testWidgets('a settings save that fails is shown', (tester) async {
+    final h = await Harness.create(tester);
+    await h.pump(tester);
+    // A folder where the file should be makes the save fail.
+    Directory('${h.root.path}/settings.json').createSync();
+    unawaited(h.app.settings.setTheme(ThemeChoice.light));
+    await settle(tester);
     expect(find.textContaining('could not be saved'), findsOneWidget);
     await tester.tap(find.text('Dismiss'));
-    await tester.pumpAndSettle();
+    await settle(tester);
     expect(find.textContaining('could not be saved'), findsNothing);
   });
 
   testWidgets('large text does not overflow', (tester) async {
     tester.platformDispatcher.textScaleFactorTestValue = 2;
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
-    await pumpApp(tester);
+    final h = await Harness.create(tester, sample: true);
+    await h.pump(tester);
+    expect(tester.takeException(), isNull);
+    await h.openSample(tester);
+    expect(tester.takeException(), isNull);
+    await tester.tap(find.text('NPC').first);
+    await settle(tester);
     expect(tester.takeException(), isNull);
   });
 }

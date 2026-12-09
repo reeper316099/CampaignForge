@@ -9,7 +9,15 @@ import '../theme/tokens.dart';
 /// A title with actions over a soft arcane-to-ember gradient.
 class ForgeHeader extends StatelessWidget {
   /// Creates a header.
-  const ForgeHeader({required this.title, this.actions = const [], super.key});
+  const ForgeHeader({
+    required this.title,
+    this.leading,
+    this.actions = const [],
+    super.key,
+  });
+
+  /// Button before the title.
+  final Widget? leading;
 
   /// Heading text.
   final String title;
@@ -31,6 +39,7 @@ class ForgeHeader extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
         child: Row(
           children: [
+            ?leading,
             Expanded(
               child: Semantics(
                 header: true,
