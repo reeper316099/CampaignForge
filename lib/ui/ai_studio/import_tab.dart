@@ -11,6 +11,7 @@ import '../../domain/importing/diff.dart';
 import '../../domain/importing/import_session.dart';
 import '../../domain/importing/plan.dart';
 import '../campaign/campaign_controller.dart';
+import '../common/dialogs.dart';
 import '../common/empty_state.dart';
 import '../common/links.dart';
 import '../entity/markdown_view.dart';
@@ -222,6 +223,7 @@ class _Review extends StatelessWidget {
     if (session == null) return const SizedBox.shrink();
     final fresh = session.of(ItemKind.fresh).length;
     final updates = session.of(ItemKind.update).length;
+    final unchanged = session.items.where((i) => i.unchanged).length;
     final invalid = session.of(ItemKind.invalid).length;
     final general = session.issues
         .where((i) => i.severity != Severity.info)
@@ -241,7 +243,8 @@ class _Review extends StatelessWidget {
               Semantics(
                 liveRegion: true,
                 child: Text(
-                  '$fresh new · $updates update${updates == 1 ? '' : 's'} · '
+                  '$fresh new · ${updates - unchanged} changed · '
+                  '$unchanged unchanged · '
                   '$invalid with errors · ${s.chosenCount} chosen',
                 ),
               ),
@@ -262,6 +265,32 @@ class _Review extends StatelessWidget {
                     label: const Text('Accept all valid new items'),
                     onPressed: fresh == 0 ? null : s.acceptAllNew,
                   ),
+                  if (s.changedUpdateCount > 0)
+                    OutlinedButton.icon(
+                      icon: const Icon(Icons.sync_alt),
+                      label: Text(
+                        'Replace all ${s.changedUpdateCount} changed',
+                      ),
+                      onPressed: () async {
+                        final ok = await askConfirm(
+                          context,
+                          title: 'Replace existing entries?',
+                          message:
+                              'This chooses "Replace existing" for '
+                              '${s.changedUpdateCount} entries that already '
+                              'exist, including any you edited by hand. '
+                              'Nothing is written until you press Apply, '
+                              'and every import can be undone.',
+                          confirm: 'Choose them',
+                        );
+                        if (ok) s.replaceAllChanged();
+                      },
+                    ),
+                  if (s.chosenCount > 0)
+                    TextButton(
+                      onPressed: s.skipAll,
+                      child: const Text('Skip all'),
+                    ),
                   if (invalid > 0 ||
                       session.issues.any((i) => i.severity == Severity.error))
                     OutlinedButton.icon(
@@ -523,6 +552,10 @@ class _ItemCardState extends State<_ItemCard> {
     final warnings = item.issues.where((i) => i.severity == Severity.warning);
     final (kindIcon, kindLabel) = switch (item.kind) {
       ItemKind.fresh => (Icons.add_circle_outline, 'New'),
+      ItemKind.update when item.unchanged => (
+        Icons.check_circle_outline,
+        'Unchanged',
+      ),
       ItemKind.update => (Icons.sync_alt, 'Update'),
       ItemKind.invalid => (Icons.block, 'Has errors'),
     };

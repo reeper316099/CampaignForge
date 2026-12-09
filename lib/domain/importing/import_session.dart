@@ -171,6 +171,13 @@ class ImportItem {
     _ => ref?.slug ?? path,
   };
 
+  /// True for an update whose new text equals what the campaign already has,
+  /// so applying it would change nothing.
+  bool get unchanged =>
+      kind == ItemKind.update &&
+      existing != null &&
+      existing!.trimRight() == content.trimRight();
+
   /// Hash of the file being replaced, to notice later changes.
   String? get existingHash => switch (existing) {
     final text? => contentHash(text),

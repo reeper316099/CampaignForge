@@ -381,6 +381,33 @@ class StudioController extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// How many updates really change something.
+  int get changedUpdateCount =>
+      session?.items
+          .where((i) => i.kind == ItemKind.update && !i.unchanged)
+          .length ??
+      0;
+
+  /// Chooses "Replace existing" for every update that changes something.
+  /// Identical files stay skipped, and so does everything else.
+  void replaceAllChanged() {
+    final s = session;
+    if (s == null) return;
+    decisions = {
+      ...decisions,
+      for (final (i, item) in s.items.indexed)
+        if (item.kind == ItemKind.update && !item.unchanged)
+          i: Decision.replace,
+    };
+    notifyListeners();
+  }
+
+  /// Puts every item back to Skip.
+  void skipAll() {
+    decisions = {};
+    notifyListeners();
+  }
+
   /// Turns stub creation on or off.
   void setCreateStubs({required bool value}) {
     createStubs = value;

@@ -95,6 +95,43 @@ void main() {
     expect(find.textContaining('Old Nell'), findsWidgets);
   });
 
+  testWidgets('importing the same files again says which ones changed', (
+    tester,
+  ) async {
+    final h = await _open(tester);
+    final c = h.app.campaign!;
+    await _check(tester, _fixture('good.txt'));
+    await _tap(tester, find.text('Accept all valid new items'));
+    await _tap(tester, find.textContaining('Apply '));
+    expect(find.textContaining('Imported '), findsOneWidget);
+    await _tap(tester, find.text('Import something else'));
+
+    // The same reply again. The sample campaign already held a different
+    // Marta, so she still counts as changed; Pell is now identical.
+    await _check(tester, _fixture('good.txt'));
+    expect(find.textContaining('0 new'), findsWidgets);
+    expect(find.textContaining('1 changed'), findsWidgets);
+    expect(find.textContaining('1 unchanged'), findsWidgets);
+    await _tap(tester, find.text('Discard'));
+
+    // One file with new information.
+    final edited = _fixture('good.txt').replaceFirst(
+      'A ferry clerk who counts everything twice.',
+      'A ferry clerk who now counts everything three times.',
+    );
+    await _check(tester, edited);
+    expect(find.textContaining('2 changed'), findsWidgets);
+    expect(find.textContaining('0 unchanged'), findsWidgets);
+    await _tap(tester, find.text('Replace all 2 changed'));
+    await _tap(tester, find.text('Choose them'));
+    expect(find.text('Apply 2 chosen'), findsOneWidget);
+    await _tap(tester, find.text('Apply 2 chosen'));
+    expect(
+      c.repo.index[const EntityRef('npc', 'pell-harrow')]?.summary,
+      contains('three times'),
+    );
+  });
+
   testWidgets('the prompt tab builds a prompt and measures it', (tester) async {
     final h = await _open(tester);
     expect(find.textContaining('rough estimate'), findsOneWidget);

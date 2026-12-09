@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- Importing files that already exist is easier: the review shows how many are
+  new, changed and unchanged (identical files are marked and need no action),
+  and **Replace all N changed** (with a confirmation) and **Skip all** save
+  clicking each one. Nothing is written until you press Apply, and every import
+  can still be undone.
+
 ## v0.1.1
 
 ### New
