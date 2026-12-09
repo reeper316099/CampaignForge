@@ -224,6 +224,27 @@ void main() {
     );
   });
 
+  testWidgets('a pin card for a missing entry can create the stub', (
+    tester,
+  ) async {
+    final h = await _open(
+      tester,
+      pins: 'pins: [{label: "Shrine", ref: "npc/old-nell", x: 0.4, y: 0.4, visibility: "players"}]\n',
+    );
+    const ref = EntityRef('npc', 'old-nell');
+    expect(h.app.campaign!.repo.index[ref], isNull);
+    await _tap(tester, find.byType(PinMarker));
+    expect(find.text('npc/old-nell (missing)'), findsWidgets);
+    await _tap(
+      tester,
+      find.descendant(
+        of: find.byType(AlertDialog),
+        matching: find.text('Create stub'),
+      ),
+    );
+    expect(h.app.campaign!.repo.index[ref], isNotNull);
+  });
+
   testWidgets('the players preview hides DM only pins everywhere', (
     tester,
   ) async {

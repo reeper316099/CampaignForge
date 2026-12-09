@@ -461,6 +461,7 @@ class _EntityPageState extends State<EntityPage> {
       },
       choices: () => [for (final e in _choices()) (ref: e.ref, name: e.name)],
       onOpen: (ref) => unawaited(_c.openEntry(ref)),
+      onCreateStub: editable ? (ref) => unawaited(_c.createStub(ref)) : null,
       onPinsChanged: editable
           ? (pins) => _draft.setValue('pins', pinsToData(pins))
           : null,

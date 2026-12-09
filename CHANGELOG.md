@@ -34,4 +34,4 @@ connections.
 - 5E rules checks are advisory and never block a save.
 - Image files keep their EXIF data.
 - Not yet tried with real chatbots; `docs/AI-TRIAL.md` is the procedure.
-- 360 automated tests; see `docs/TEST-REPORT.md` for what was and was not run.
+- 361 automated tests; see `docs/TEST-REPORT.md` for what was and was not run.

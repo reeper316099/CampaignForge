@@ -33,6 +33,7 @@ class MapPane extends StatefulWidget {
     required this.summaryOf,
     required this.choices,
     required this.onOpen,
+    this.onCreateStub,
     this.onPinsChanged,
     this.onChooseImage,
     super.key,
@@ -55,6 +56,10 @@ class MapPane extends StatefulWidget {
 
   /// Opens an entry.
   final void Function(EntityRef ref) onOpen;
+
+  /// Makes the placeholder entry for a pin whose target is missing. Null
+  /// hides the button (read-only views).
+  final void Function(EntityRef ref)? onCreateStub;
 
   /// Called with the new pin list after every change. Null means read only
   /// (the players' preview).
@@ -198,7 +203,7 @@ class _MapPaneState extends State<MapPane> {
     final pin = widget.pins[index];
     final linked = pin.ref == null ? null : widget.summaryOf(pin.ref!);
     final target = pin.ref == null ? null : EntityRef.tryParse(pin.ref!);
-    final open = await showDialog<bool>(
+    final choice = await showDialog<String>(
       context: context,
       builder: (context) => AlertDialog(
         title: Text(pin.label),
@@ -219,18 +224,25 @@ class _MapPaneState extends State<MapPane> {
         ),
         actions: [
           TextButton(
-            onPressed: () => Navigator.of(context).pop(false),
+            onPressed: () => Navigator.of(context).pop('close'),
             child: const Text('Close'),
           ),
+          if (linked == null && target != null && widget.onCreateStub != null)
+            FilledButton(
+              onPressed: () => Navigator.of(context).pop('stub'),
+              child: const Text('Create stub'),
+            ),
           if (linked != null && target != null)
             FilledButton(
-              onPressed: () => Navigator.of(context).pop(true),
+              onPressed: () => Navigator.of(context).pop('open'),
               child: const Text('Open'),
             ),
         ],
       ),
     );
-    if ((open ?? false) && target != null) widget.onOpen(target);
+    if (target == null) return;
+    if (choice == 'open') widget.onOpen(target);
+    if (choice == 'stub') widget.onCreateStub?.call(target);
   }
 
   void _onPinTap(int i) {
