@@ -25,6 +25,14 @@ is not covered, and the watchlist is a convenience, not legal advice.
 
 This file and the repository were prepared by people who are not lawyers.
 
+## Font in PDF exports
+
+PDF exports embed Roboto (Regular, Bold, Italic, Bold Italic), copied from the
+Flutter SDK's `material_fonts` folder, under the Apache License 2.0. The license
+text is `assets/fonts/LICENSE-Roboto.txt`. Roboto covers Latin, Greek and
+Cyrillic; characters outside those (for example Chinese or Japanese) are left
+out of PDF exports, while Markdown and HTML exports keep them.
+
 ## Other software
 
 Third-party packages and their licenses are listed in

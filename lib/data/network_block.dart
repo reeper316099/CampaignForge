@@ -74,7 +74,7 @@ void installNetworkBlock() {
 ///
 /// An isolate is a separate Dart thread with its own memory, so the overrides
 /// set in `main` do not carry over. All background work must go through here.
-Future<T> runBlockedIsolate<T>(T Function() work) => Isolate.run(() {
+Future<T> runBlockedIsolate<T>(FutureOr<T> Function() work) => Isolate.run(() {
   installNetworkBlock();
   return work();
 });

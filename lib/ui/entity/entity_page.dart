@@ -20,6 +20,7 @@ import '../common/dialogs.dart';
 import '../common/links.dart';
 import '../editor/body_editor.dart';
 import '../editor/entry_picker.dart';
+import '../export/export_flow.dart';
 import '../maps/map_viewer.dart';
 import '../theme/tokens.dart';
 import 'badges.dart';
@@ -260,7 +261,14 @@ class _EntityPageState extends State<EntityPage> {
               PopupMenuButton<VoidCallback>(
                 tooltip: 'More',
                 onSelected: (run) => run(),
-                itemBuilder: (context) => [
+                // Not named "context": the dialog must open from this page,
+                // since the menu's own context is gone once it closes.
+                itemBuilder: (_) => [
+                  PopupMenuItem(
+                    value: () =>
+                        unawaited(startExport(context, _c, only: _draft.ref)),
+                    child: const Text('Export…'),
+                  ),
                   PopupMenuItem(
                     value: () => unawaited(_changeId()),
                     child: const Text('Change id…'),

@@ -8,6 +8,7 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:path/path.dart' as p;
 
+import '../../data/campaign_export.dart';
 import '../../data/campaign_files.dart';
 import '../../data/campaign_images.dart';
 import '../../data/campaign_repo.dart';
@@ -15,6 +16,8 @@ import '../../domain/campaign/campaign_model.dart';
 import '../../domain/campaign/entity_model.dart';
 import '../../domain/campaign/listing.dart';
 import '../../domain/campaign/provenance.dart';
+import '../../domain/export/export_core.dart';
+import '../../domain/export/pdf_writer.dart';
 import '../../domain/format/entity_ref.dart';
 import '../ai_studio/studio_controller.dart';
 import '../entity/entity_draft.dart';
@@ -130,6 +133,15 @@ class CampaignController extends ChangeNotifier {
 
   /// A message for the user.
   String? problem;
+
+  /// Good news for the user, such as where an export went.
+  String? notice;
+
+  /// A folder the notice can open.
+  String? noticeFolder;
+
+  /// True while an export is being made.
+  bool exporting = false;
 
   /// False if outside edits can't be watched.
   bool watching = true;
@@ -348,6 +360,65 @@ class CampaignController extends ChangeNotifier {
     }
     notifyListeners();
     return false;
+  }
+
+  /// Hides the good-news message, opening its folder if it has one.
+  void dismissNotice({bool open = false}) {
+    final folder = noticeFolder;
+    notice = null;
+    noticeFolder = null;
+    notifyListeners();
+    if (open && folder != null) unawaited(platform.showFolder(folder));
+  }
+
+  /// Makes an export on a background isolate and saves it where the user says.
+  Future<void> runExport(ExportRequest request, {PdfFonts? fonts}) async {
+    if (exporting) return;
+    exporting = true;
+    notice = null;
+    problem = null;
+    notifyListeners();
+    try {
+      final plan = await planExport(
+        root: repo.files.root,
+        pack: repo.pack,
+        title: repo.info.title,
+        request: request,
+        fonts: fonts,
+      );
+      if (plan.count == 0) {
+        problem = request.audience == ExportAudience.players
+            ? 'Nothing is marked for players yet, so there is nothing to export. Set an entry to Players first.'
+            : 'There is nothing to export yet.';
+      } else if (plan.isFolder) {
+        final parent = await platform.pickFolder(confirmLabel: 'Export here');
+        if (parent != null) {
+          final folder = await writeExportFolder(
+            plan,
+            repo.files,
+            Directory(parent),
+          );
+          notice =
+              'Exported ${plan.count} entries to a new folder: ${folder.path}';
+          noticeFolder = folder.path;
+        }
+      } else {
+        final file = plan.files.single;
+        final extension = p.extension(file.path).substring(1);
+        final saved = await platform.saveFile(
+          plan.suggestedName,
+          file.bytes,
+          label: extension.toUpperCase(),
+          extensions: [extension],
+        );
+        if (saved) notice = 'Export saved.';
+      }
+    } on Exception catch (e) {
+      problem = 'The export did not work: $e';
+    } finally {
+      exporting = false;
+      notifyListeners();
+    }
   }
 
   /// Shows a message to the user.

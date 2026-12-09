@@ -57,6 +57,22 @@ class PlatformServices {
     return true;
   }
 
+  /// Asks where to save a file of any kind, then saves it; false if cancelled.
+  Future<bool> saveFile(
+    String suggestedName,
+    Uint8List bytes, {
+    required String label,
+    required List<String> extensions,
+  }) async {
+    final location = await getSaveLocation(
+      suggestedName: suggestedName,
+      acceptedTypeGroups: [XTypeGroup(label: label, extensions: extensions)],
+    );
+    if (location == null) return false;
+    await atomicWriteBytes(File(location.path), bytes);
+    return true;
+  }
+
   /// The picture on the clipboard, if there is one.
   Future<Uint8List?> clipboardImage() => Pasteboard.image;
 

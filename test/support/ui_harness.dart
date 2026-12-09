@@ -47,6 +47,20 @@ class FakePlatform extends PlatformServices {
     return true;
   }
 
+  /// Files "saved" through [saveFile], by name.
+  final savedFiles = <String, Uint8List>{};
+
+  @override
+  Future<bool> saveFile(
+    String suggestedName,
+    Uint8List bytes, {
+    required String label,
+    required List<String> extensions,
+  }) async {
+    savedFiles[suggestedName] = bytes;
+    return true;
+  }
+
   /// Picture on the "clipboard".
   Uint8List? clipboard;
 

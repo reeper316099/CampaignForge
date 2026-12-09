@@ -103,6 +103,17 @@ class CampaignPage extends StatelessWidget {
                   ),
                 ),
               ),
+            if (c.notice case final notice?)
+              NoticeBanner(
+                message: notice,
+                icon: Icons.check_circle_outline,
+                actionLabel: c.noticeFolder == null ? 'Dismiss' : 'Show folder',
+                onAction: () => c.dismissNotice(open: true),
+              ),
+            if (c.exporting)
+              const LinearProgressIndicator(
+                semanticsLabel: 'Making the export',
+              ),
             if (c.problem case final problem?)
               NoticeBanner(message: problem, onAction: c.dismissProblem),
             if (!c.playersView && c.repo.notices.isNotEmpty)

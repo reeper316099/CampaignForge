@@ -10,6 +10,7 @@ import '../../domain/campaign/entity_model.dart';
 import '../../domain/campaign/listing.dart';
 import '../../domain/format/entity_ref.dart';
 import '../entity/type_icons.dart';
+import '../export/export_flow.dart';
 import '../theme/tokens.dart';
 import 'campaign_controller.dart';
 
@@ -89,19 +90,29 @@ class OverviewPage extends StatelessWidget {
             child: Text(info.description),
           ),
         if (!c.playersView)
-          Align(
-            alignment: Alignment.centerLeft,
-            child: Padding(
-              padding: const EdgeInsets.only(bottom: 16),
-              child: OutlinedButton.icon(
-                icon: const Icon(Icons.image_outlined),
-                label: Text(
-                  info.cover == null
-                      ? 'Choose cover image…'
-                      : 'Change cover image…',
+          Padding(
+            padding: const EdgeInsets.only(bottom: 16),
+            child: Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                OutlinedButton.icon(
+                  icon: const Icon(Icons.image_outlined),
+                  label: Text(
+                    info.cover == null
+                        ? 'Choose cover image…'
+                        : 'Change cover image…',
+                  ),
+                  onPressed: () => unawaited(c.chooseCover()),
                 ),
-                onPressed: () => unawaited(c.chooseCover()),
-              ),
+                OutlinedButton.icon(
+                  icon: const Icon(Icons.ios_share),
+                  label: const Text('Export…'),
+                  onPressed: c.exporting
+                      ? null
+                      : () => unawaited(startExport(context, c)),
+                ),
+              ],
             ),
           ),
         _Panel(
