@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v0.1.2
 
 - **Choose folder** and **Choose zip** now accept a plain folder of `.md` files
   (any layout, any depth): each file is filed under the type and id in its
@@ -63,4 +63,4 @@ connections.
 - 5E rules checks are advisory and never block a save.
 - Image files keep their EXIF data.
 - Not yet tried with real chatbots; `docs/AI-TRIAL.md` is the procedure.
-- 363 automated tests; see `docs/TEST-REPORT.md` for what was and was not run.
+- 366 automated tests; see `docs/TEST-REPORT.md` for what was and was not run.
