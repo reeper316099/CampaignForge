@@ -94,7 +94,7 @@ Check the license of any game before writing a pack for it.
 ## Download
 
 Releases are on the releases page:
-`https://github.com/<username>/<repo>/releases` (replace the placeholders).
+`https://github.com/reeper316099/CampaignForge/releases`.
 
 | System | File | Size (about) |
 | --- | --- | --- |
