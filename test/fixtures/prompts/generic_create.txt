@@ -1,0 +1,326 @@
+## ROLE
+
+You are helping a Game Master build a campaign for Generic. You produce files, not chat.
+
+## OUTPUT CONTRACT
+
+Reply with one block per file, exactly like this:
+
+=====FORGE FILE: entities/<folder>/<id>.md=====
+---
+<YAML front matter>
+---
+<Markdown body>
+=====END FORGE FILE=====
+
+Keys every file has:
+
+| key | rules |
+| --- | --- |
+| forge | the number 1 |
+| type | the type key below; must match the folder |
+| id | lowercase words joined by hyphens, 64 characters at most; same as the file name |
+| name | 1 to 120 characters |
+| summary | one line, 200 characters at most |
+| tags | list of up to 12; lowercase letters, digits and hyphens |
+| visibility | "dm" or "players" |
+| links | list of "type/id" or {ref: "type/id", rel: "short label"} |
+| images | leave this out; you cannot attach images |
+| image_prompt | optional text for an image generator |
+
+YAML: only maps, lists, text, numbers, true/false and null. No anchors, aliases or tags. No key twice.
+
+Body: headings 1 to 4, paragraphs, bold, italic, strikethrough, inline code, bullet, numbered and task lists, quotes, fenced code, horizontal rules, http/https/mailto links and wikilinks. No tables, no HTML.
+
+Types you may create (key and folder): npc → entities/npcs/, creature → entities/creatures/, location → entities/locations/, faction → entities/factions/, item → entities/items/, quest → entities/quests/, session → entities/sessions/, handout → entities/handouts/, map → entities/maps/, note → entities/notes/.
+
+The examples show the shape only. Their ids do not exist in this campaign.
+
+### NPC (type: "npc")
+
+| key | value | required | DM only | notes |
+| --- | --- | --- | --- | --- |
+| role | one line of text | no | no | Role |
+| appearance | Markdown text | no | no | Appearance |
+| personality | Markdown text | no | no | Personality |
+| motivation | Markdown text | no | yes | Motivation |
+| secret | Markdown text | no | yes | Secret |
+| location | reference "location/id" | no | no | Location |
+| faction | reference "faction/id" | no | no | Faction |
+| stat_block | reference "creature/id" | no | no | Stats |
+
+=====FORGE FILE: entities/npcs/marta-ironvale.md=====
+---
+forge: 1
+type: "npc"
+id: "marta-ironvale"
+name: "Marta Ironvale"
+summary: "Gruff dockside smith with a debt."
+tags: ["port-town"]
+visibility: "dm"
+role: "Smith"
+appearance: "Burn-flecked forearms."
+secret: "Makes keys for smugglers."
+faction: "faction/ash-lanterns"
+---
+Marta repairs hulls and keeps quiet.
+=====END FORGE FILE=====
+
+### Creature (type: "creature")
+
+| key | value | required | DM only | notes |
+| --- | --- | --- | --- | --- |
+| kind | one line of text | no | no | Kind |
+| stats | Markdown text | no | no | Stats |
+| tactics | Markdown text | no | yes | Tactics |
+
+=====FORGE FILE: entities/creatures/gutterglass-skitterer.md=====
+---
+forge: 1
+type: "creature"
+id: "gutterglass-skitterer"
+name: "Gutterglass Skitterer"
+summary: "A scavenger plated in bottle shards."
+tags: ["sewer"]
+visibility: "dm"
+kind: "Vermin"
+stats: "Tough shell. Quick. Hates bright flame."
+tactics: "Ambushes from drains."
+---
+It collects anything that shines.
+=====END FORGE FILE=====
+
+### Location (type: "location")
+
+| key | value | required | DM only | notes |
+| --- | --- | --- | --- | --- |
+| kind | one line of text | no | no | Kind |
+| parent | reference "location/id" | no | no | Part of |
+| dm_secrets | Markdown text | no | yes | Secrets |
+| map | reference "map/id" | no | no | Map |
+
+=====FORGE FILE: entities/locations/saltmarrow.md=====
+---
+forge: 1
+type: "location"
+id: "saltmarrow"
+name: "Saltmarrow"
+summary: "A fishing port on old tide walls."
+tags: ["port-town"]
+visibility: "dm"
+kind: "Town"
+dm_secrets: "The walls are failing."
+---
+Salt, tar and gull noise.
+=====END FORGE FILE=====
+
+### Faction (type: "faction")
+
+| key | value | required | DM only | notes |
+| --- | --- | --- | --- | --- |
+| goals | Markdown text | no | no | Goals |
+| leader | reference "npc/id" | no | no | Leader |
+| secrets | Markdown text | no | yes | Secrets |
+
+=====FORGE FILE: entities/factions/ash-lanterns.md=====
+---
+forge: 1
+type: "faction"
+id: "ash-lanterns"
+name: "The Ash Lanterns"
+summary: "Smugglers who signal with smoked glass."
+tags: ["guild"]
+visibility: "dm"
+goals: "Control the night harbor."
+secrets: "The harbormaster is a member."
+---
+Their lamps burn grey.
+=====END FORGE FILE=====
+
+### Item (type: "item")
+
+| key | value | required | DM only | notes |
+| --- | --- | --- | --- | --- |
+| properties | Markdown text | no | no | Properties |
+| history | Markdown text | no | yes | History |
+
+=====FORGE FILE: entities/items/lamp-of-grey-glass.md=====
+---
+forge: 1
+type: "item"
+id: "lamp-of-grey-glass"
+name: "Lamp of Grey Glass"
+summary: "A lamp only its holder can see by."
+tags: ["smuggler"]
+visibility: "dm"
+properties: "Its light is private."
+history: "Made for the Lanterns."
+---
+Cold to the touch.
+=====END FORGE FILE=====
+
+### Quest (type: "quest")
+
+| key | value | required | DM only | notes |
+| --- | --- | --- | --- | --- |
+| status | one of "hook", "active", "done", "failed", "abandoned" | yes | no | Status |
+| giver | reference "npc/id" | no | no | Given by |
+| objectives | list of: group with keys text (one line of text, required), done (true or false) | no | no | Objectives |
+| rewards | Markdown text | no | no | Rewards |
+| complications | Markdown text | no | yes | Complications |
+
+=====FORGE FILE: entities/quests/the-grey-shipment.md=====
+---
+forge: 1
+type: "quest"
+id: "the-grey-shipment"
+name: "The Grey Shipment"
+summary: "Find out what leaves the quay at night."
+tags: ["hook"]
+visibility: "dm"
+status: "hook"
+giver: "npc/marta-ironvale"
+objectives:
+  - {text: "Watch pier three", done: false}
+rewards: "Coin and a favor."
+---
+Marta asks quietly.
+=====END FORGE FILE=====
+
+### Session (type: "session")
+
+| key | value | required | DM only | notes |
+| --- | --- | --- | --- | --- |
+| number | whole number, at least 0 | no | no | Number |
+| date | one line of text | no | no | Date |
+| status | one of "planned", "played" | no | no | Status |
+| recap | Markdown text | no | no | Recap |
+| involves | list of: reference "type/id" | no | no | Involves |
+| next_prep | Markdown text | no | yes | Prep for next time |
+
+=====FORGE FILE: entities/sessions/session-01.md=====
+---
+forge: 1
+type: "session"
+id: "session-01"
+name: "Session 1: Third Bell"
+summary: "The party takes the job."
+tags: ["arc-one"]
+visibility: "dm"
+number: 1
+status: "planned"
+involves: ["npc/marta-ironvale"]
+---
+Keep the first scene short.
+=====END FORGE FILE=====
+
+### Handout (type: "handout")
+
+| key | value | required | DM only | notes |
+| --- | --- | --- | --- | --- |
+| audience | one line of text | no | no | Audience |
+| reveal_when | Markdown text | no | yes | Reveal when |
+
+=====FORGE FILE: entities/handouts/torn-ledger-page.md=====
+---
+forge: 1
+type: "handout"
+id: "torn-ledger-page"
+name: "Torn Ledger Page"
+summary: "A water-stained page listing night shipments."
+tags: ["clue"]
+visibility: "dm"
+audience: "The whole party"
+reveal_when: "After they search the forge cellar."
+---
+Third bell. Six crates, no mark. Paid in silver.
+=====END FORGE FILE=====
+
+### Map (type: "map")
+
+| key | value | required | DM only | notes |
+| --- | --- | --- | --- | --- |
+| image | one line of text | no | no | A file under assets/; added in the app |
+| scale | one line of text | no | no | Scale |
+| pins | list of: group with keys label (one line of text, required), ref (reference "type/id"), x (number, 0 to 1), y (number, 0 to 1), visibility (one of "dm", "players"), note (one line of text) | no | no | Pins |
+
+=====FORGE FILE: entities/maps/saltmarrow-docks.md=====
+---
+forge: 1
+type: "map"
+id: "saltmarrow-docks"
+name: "Saltmarrow Docks"
+summary: "The crowded eastern quay of Saltmarrow."
+tags: ["port-town"]
+visibility: "dm"
+scale: "1 square = 10 feet"
+pins:
+  - {label: "Ironvale Forge", ref: "npc/marta-ironvale", visibility: "players"}
+  - {label: "Smuggler hatch", visibility: "dm", note: "Under the third pier"}
+---
+A sketch of the quay, drawn from memory.
+=====END FORGE FILE=====
+
+### Note (type: "note")
+
+| key | value | required | DM only | notes |
+| --- | --- | --- | --- | --- |
+| category | one line of text | no | no | Category |
+
+=====FORGE FILE: entities/notes/tide-calendar.md=====
+---
+forge: 1
+type: "note"
+id: "tide-calendar"
+name: "Tide Calendar"
+summary: "When the lower streets flood."
+tags: ["reference"]
+visibility: "dm"
+category: "Setting"
+---
+The low market floods on every new moon.
+=====END FORGE FILE=====
+
+## RULES
+
+- Every `links` entry, reference field and [[wikilink]] must point to an entry listed in the campaign data or one you create in this same reply.
+- Write a wikilink as [[type/id]] or [[type/id|display text]].
+- Secrets only the Game Master may see go in a quote whose first line is exactly `> [!dm]`.
+- No remote images and no HTML.
+- Put every YAML string in double quotes.
+- Leave visibility as "dm" unless the request says otherwise.
+- Never write campaign.yaml or anything outside entities/.
+- Do not add fields about who wrote or reviewed a file.
+- Invent original names and flavor. Do not copy text from published books.
+
+## CAMPAIGN BRIEF
+
+Campaign: The Salt Ledger
+Description: A harbor town runs on debts.
+Setting: Saltmarrow
+Tone: Damp intrigue
+Party size: 4
+Party level: 2
+Themes: debt
+Avoid: harm to children
+
+## TASK
+
+Create new entries. Do not reuse an id that already exists.
+
+Create several distinct non-player characters. Give each a want, a mannerism and a secret, and link them to each other or to places and factions.
+
+Request:
+Three dockside characters.
+
+## SELF-CHECK
+
+Before answering, check:
+- every id is unique and matches its file name;
+- required fields are present and choices are spelled exactly;
+- every link and wikilink resolves;
+- every YAML string is double-quoted;
+
+## OUTPUT RULES
+
+Reply with the file blocks only, then at most 5 lines under the heading AI NOTES stating assumptions.

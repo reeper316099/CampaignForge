@@ -82,6 +82,9 @@ class PackDefinition {
     required this.attribution,
     required this.types,
     required this.presets,
+    this.promptRules = '',
+    this.promptCheck = '',
+    this.watchlist = const [],
   });
 
   /// Stable id stored in campaigns.
@@ -110,6 +113,15 @@ class PackDefinition {
 
   /// Prompt presets.
   final List<PresetDefinition> presets;
+
+  /// Extra rules this system adds to every prompt.
+  final String promptRules;
+
+  /// Extra line for the AI's self-check.
+  final String promptCheck;
+
+  /// Names worth a second look when imported; advisory only.
+  final List<String> watchlist;
 
   /// The type with [key], or null.
   TypeDefinition? type(String key) =>

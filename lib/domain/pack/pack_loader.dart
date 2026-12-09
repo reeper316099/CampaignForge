@@ -296,9 +296,28 @@ class _Loader {
           : '',
       types: types,
       presets: presets,
+      promptRules: _optionalText(root, 'prompt_rules'),
+      promptCheck: root['prompt_check'] is String
+          ? '${root['prompt_check']}'
+          : '',
+      watchlist: _watchlist(root),
     );
     if (errors.isEmpty) _checkReferences(pack);
     return errors.isEmpty ? pack : null;
+  }
+
+  /// The text of an optional file named by [key].
+  String _optionalText(Map<String, Object?> root, String key) {
+    final path = root[key];
+    return path is String ? textFile(path, 'pack.yaml') ?? '' : '';
+  }
+
+  /// Names listed in the pack's optional watchlist file.
+  List<String> _watchlist(Map<String, Object?> root) {
+    final path = root['watchlist'];
+    if (path is! String) return const [];
+    final map = yaml(path);
+    return map == null ? const [] : strings(map, 'names', path);
   }
 
   /// Confirms ref targets exist and every example is itself valid.

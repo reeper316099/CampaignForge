@@ -5,6 +5,8 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 
+import '../ai_studio/review_queue.dart';
+import '../ai_studio/studio_page.dart';
 import '../common/banners.dart';
 import '../common/forge_header.dart';
 import '../entity/entity_page.dart';
@@ -135,8 +137,12 @@ class CampaignPage extends StatelessWidget {
                       null => switch (c.section) {
                         OverviewSection() => OverviewPage(campaign: c),
                         TrashSection() => TrashPage(campaign: c),
-                        TypeSection() || ReviewSection() || StubsSection() =>
-                          EntityListPage(campaign: c, searchFocus: searchFocus),
+                        StudioSection() => StudioPage(campaign: c),
+                        ReviewSection() => ReviewQueue(campaign: c),
+                        TypeSection() || StubsSection() => EntityListPage(
+                          campaign: c,
+                          searchFocus: searchFocus,
+                        ),
                       },
                     },
                   ),
@@ -207,6 +213,7 @@ class _Rail extends StatelessWidget {
                 const TrashSection(),
                 indent: true,
               ),
+              item(Icons.auto_awesome, 'AI Studio', const StudioSection()),
               item(
                 Icons.rate_review_outlined,
                 'Review',

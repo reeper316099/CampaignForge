@@ -16,6 +16,7 @@ import '../../domain/campaign/entity_model.dart';
 import '../../domain/campaign/listing.dart';
 import '../../domain/campaign/provenance.dart';
 import '../../domain/format/entity_ref.dart';
+import '../ai_studio/studio_controller.dart';
 import '../entity/entity_draft.dart';
 import '../shell/platform_services.dart';
 
@@ -63,6 +64,12 @@ final class TrashSection extends Section {
   const TrashSection();
 }
 
+/// The AI Studio.
+final class StudioSection extends Section {
+  /// Creates it.
+  const StudioSection();
+}
+
 /// One open campaign's screen state.
 class CampaignController extends ChangeNotifier {
   /// Wraps an open repository.
@@ -70,8 +77,16 @@ class CampaignController extends ChangeNotifier {
     this.repo, {
     DateTime Function()? now,
     this.platform = const PlatformServices(),
+    int promptWarnChars = 60000,
+    void Function(int)? onPromptLimit,
   }) : now = now ?? DateTime.now {
     pins = repo.pins;
+    studio = StudioController(
+      repo,
+      platform: platform,
+      warnLimit: promptWarnChars,
+      onLimitChanged: onPromptLimit,
+    );
     _changes = repo.changes.listen((_) => _onChange());
   }
 
@@ -85,6 +100,9 @@ class CampaignController extends ChangeNotifier {
   final PlatformServices platform;
 
   late final StreamSubscription<void> _changes;
+
+  /// The AI Studio's state.
+  late final StudioController studio;
 
   /// The open entry; null while a list or summary is showing.
   EntityDraft? draft;
@@ -202,7 +220,10 @@ class CampaignController extends ChangeNotifier {
     }
     // These screens are about preparation, which players must not see.
     final hidden = switch (section) {
-      ReviewSection() || StubsSection() || TrashSection() => true,
+      ReviewSection() ||
+      StubsSection() ||
+      TrashSection() ||
+      StudioSection() => true,
       OverviewSection() || TypeSection() => false,
     };
     if (hidden) section = const OverviewSection();
@@ -274,7 +295,7 @@ class CampaignController extends ChangeNotifier {
     TypeSection(:final type) => _list(type: type),
     ReviewSection() => _list().where(_isDraft).toList(),
     StubsSection() => _list().where((e) => e.isStub).toList(),
-    OverviewSection() || TrashSection() => const [],
+    OverviewSection() || TrashSection() || StudioSection() => const [],
   };
 
   /// Everything visible, ignoring filters.
@@ -304,6 +325,7 @@ class CampaignController extends ChangeNotifier {
   bool get busy {
     final d = draft;
     return _running > 0 ||
+        studio.busy ||
         (d != null &&
             (d.busy ||
                 (d.dirty && d.conflict == null && d.state != SaveState.error)));

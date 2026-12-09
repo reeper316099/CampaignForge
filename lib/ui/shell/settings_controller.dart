@@ -41,6 +41,10 @@ class SettingsController extends ChangeNotifier {
   Future<void> setCampaignsFolder(String folder) =>
       _apply(_settings.copyWith(campaignsFolder: folder));
 
+  /// Sets the prompt size that triggers a warning in the AI Studio.
+  Future<void> setPromptWarnChars(int chars) =>
+      _apply(_settings.copyWith(promptWarnChars: chars));
+
   /// Switches a user-added pack on or off.
   Future<void> setPackEnabled(String id, {required bool enabled}) => _apply(
     _settings.copyWith(

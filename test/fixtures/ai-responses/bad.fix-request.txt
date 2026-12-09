@@ -1,0 +1,32 @@
+Some files in your last reply could not be imported. Each file must be between a "=====FORGE FILE: entities/<folder>/<id>.md=====" line and an "=====END FORGE FILE=====" line, with YAML front matter between two "---" lines and every YAML string in double quotes. The id must match the file name. Line numbers below count from the first line of the file.
+
+Problems with the reply as a whole (line numbers count from the first line of the reply):
+- line 32: "entities/npcs/never-ends.md" has no "=====END FORGE FILE=====" line
+
+File: entities/npcs/broken-yaml.md
+- line 5: Unexpected end of file.
+Original text:
+=====FORGE FILE: entities/npcs/broken-yaml.md=====
+---
+forge: 1
+type: "npc"
+id: "broken-yaml"
+name: "Unclosed
+---
+Text.
+=====END FORGE FILE=====
+
+File: entities/npcs/wrong-id.md
+- line 4: id: must match the file name "wrong-id"
+Original text:
+=====FORGE FILE: entities/npcs/wrong-id.md=====
+---
+forge: 1
+type: "npc"
+id: "something-else"
+name: "Wrong Id"
+---
+Text.
+=====END FORGE FILE=====
+
+Reply with corrected file blocks for ONLY these files.

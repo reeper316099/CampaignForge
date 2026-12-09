@@ -73,6 +73,14 @@ The app watches the folder. If the system cannot watch it, a rescan does the sam
 job. Watching is tested on macOS, Windows and Linux in CI, on local disks only;
 network drives and cloud sync folders are untested.
 
+## Imports
+
+Each applied import has a folder `.forge/imports/<importId>/` with
+`record.json` (what was written, with hashes), `input.txt` (the raw reply, up to
+4 MB), `report.txt`, `notes.md` (the AI's own notes) and `before/<path>` (the
+text of every file it replaced). Undo reads only these.
+`.forge/ip-watchlist.yaml` optionally overrides the pack's watchlist.
+
 ## Pictures and pins
 
 - Pictures live in `assets/<folder>/`. Adding one never overwrites a file.

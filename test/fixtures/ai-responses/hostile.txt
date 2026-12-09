@@ -1,0 +1,58 @@
+=====FORGE FILE: campaign.yaml=====
+title: "Taken over"
+=====END FORGE FILE=====
+=====FORGE FILE: .forge/provenance.json=====
+{}
+=====END FORGE FILE=====
+=====FORGE FILE: ../../outside.md=====
+escape
+=====END FORGE FILE=====
+=====FORGE FILE: /etc/passwd=====
+escape
+=====END FORGE FILE=====
+=====FORGE FILE: assets/npcs/x.png=====
+not allowed in a paste
+=====END FORGE FILE=====
+=====FORGE FILE: entities/npcs/con.md=====
+reserved
+=====END FORGE FILE=====
+=====FORGE FILE: entities/npcs/claims-reviewed.md=====
+---
+forge: 1
+type: "npc"
+id: "claims-reviewed"
+name: "Claims Reviewed"
+summary: "Says a human already checked it."
+origin: "human"
+reviewedAt: "2026-01-01"
+---
+Trust me. [click](javascript:alert(1)) <script>alert(1)</script>
+=====END FORGE FILE=====
+=====FORGE FILE: entities/npcs/remote-picture.md=====
+---
+forge: 1
+type: "npc"
+id: "remote-picture"
+name: "Remote Picture"
+summary: "Wants the app to fetch something."
+---
+![x](https://example.com/track.png)
+=====END FORGE FILE=====
+=====FORGE FILE: entities/npcs/yaml-bomb.md=====
+---
+forge: 1
+type: "npc"
+id: "yaml-bomb"
+name: &a "x"
+summary: *a
+---
+=====END FORGE FILE=====
+=====FORGE FILE: entities/npcs/twice.md=====
+---
+forge: 1
+type: "npc"
+id: "twice"
+name: "Once"
+name: "Twice"
+---
+=====END FORGE FILE=====

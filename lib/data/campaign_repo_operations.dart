@@ -88,22 +88,7 @@ extension CampaignOperations on CampaignRepo {
     final path = pathFor(ref);
     if (type == null || path == null || !isValidSlug(ref.slug)) return false;
     if (files.exists(path)) return false;
-    final words = ref.slug.split('-');
-    final name = [
-      for (final w in words) '${w[0].toUpperCase()}${w.substring(1)}',
-    ].join(' ');
-    await files.write(
-      path,
-      serializeEntity(type, {
-        'forge': 1,
-        'type': type.key,
-        'id': ref.slug,
-        'name': name,
-        'summary': 'Stub created for missing link',
-        'tags': ['stub'],
-        'visibility': 'dm',
-      }, ''),
-    );
+    await files.write(path, stubContent(type, ref.slug));
     _provenance[ref] = ProvenanceRecord.human(_now());
     await _saveProvenance();
     _reindex(path);

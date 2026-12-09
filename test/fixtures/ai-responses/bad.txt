@@ -1,0 +1,34 @@
+=====FORGE FILE: entities/npcs/broken-yaml.md=====
+---
+forge: 1
+type: "npc"
+id: "broken-yaml"
+name: "Unclosed
+---
+Text.
+=====END FORGE FILE=====
+
+=====FORGE FILE: entities/npcs/wrong-id.md=====
+---
+forge: 1
+type: "npc"
+id: "something-else"
+name: "Wrong Id"
+---
+Text.
+=====END FORGE FILE=====
+
+=====FORGE FILE: entities/npcs/fine-one.md=====
+---
+forge: 1
+type: "npc"
+id: "fine-one"
+name: "Fine One"
+summary: "Nothing wrong here."
+---
+Text.
+=====END FORGE FILE=====
+
+=====FORGE FILE: entities/npcs/never-ends.md=====
+---
+forge: 1

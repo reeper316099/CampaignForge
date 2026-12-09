@@ -64,7 +64,7 @@ class EntityListPage extends StatelessWidget {
       TypeSection() => label ?? '',
       ReviewSection() => 'Review',
       StubsSection() => 'Stubs',
-      OverviewSection() || TrashSection() => '',
+      OverviewSection() || TrashSection() || StudioSection() => '',
     };
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,

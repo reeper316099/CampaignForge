@@ -5,4 +5,19 @@ description: "Fifth edition rules content from the SRD 5.2.1."
 accent: "#E8743B"
 license: "CC-BY-4.0"
 types: ["npc", "creature", "location", "faction", "item", "spell", "quest", "adventure", "session", "encounter", "handout", "map", "note"]
-presets: []
+presets:
+  - {key: "npc-batch", label: "NPC batch", file: "prompt/npc-batch.md"}
+  - {key: "creature-batch", label: "Creature batch", file: "prompt/creature-batch.md"}
+  - {key: "location-with-npcs", label: "Location with NPCs", file: "prompt/location-with-npcs.md"}
+  - {key: "faction-and-rivals", label: "Faction and rivals", file: "prompt/faction-and-rivals.md"}
+  - {key: "quest-hooks", label: "Quest hooks", file: "prompt/quest-hooks.md"}
+  - {key: "adventure-outline", label: "Adventure outline", file: "prompt/adventure-outline.md"}
+  - {key: "session-prep", label: "Session prep", file: "prompt/session-prep.md"}
+  - {key: "encounter-set", label: "Encounter set", file: "prompt/encounter-set.md"}
+  - {key: "item-batch", label: "Item batch", file: "prompt/item-batch.md"}
+  - {key: "spell-batch", label: "Spell batch", file: "prompt/spell-batch.md"}
+  - {key: "handout", label: "Handout", file: "prompt/handout.md"}
+  - {key: "free-form", label: "Free-form", file: "prompt/free-form.md"}
+prompt_rules: "prompt/rules.md"
+prompt_check: "no content from published books outside the SRD 5.2.1 is named or copied."
+watchlist: "ip-watchlist.yaml"

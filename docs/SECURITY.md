@@ -37,9 +37,35 @@ app does about it:
   keyboard commands are removed.
 - Its HTML-to-PDF exporter imports `package:http`; the app never calls it.
 
-## Not built yet
+## Importing an AI reply
 
-Zip and folder import intake arrives with the import feature.
+Everything arrives as untrusted text and is checked in memory first. Nothing
+touches the campaign until the user accepts items. Each rule has a hostile
+fixture and a test (`test/domain/zip_safe_test.dart`, `import_test.dart`,
+`test/data/import_apply_test.dart`, `test/fixtures/ai-responses/hostile.txt`).
+
+| Attack | What happens |
+| --- | --- |
+| `../` paths, absolute paths, drive letters, UNC, backslashes, empty segments, control characters, Windows reserved names (`con`), trailing dot or space, names over 100 characters | Entry refused and reported; never written |
+| Two names differing only by case | Second one skipped; collisions with existing files are errors |
+| Symlink entries in a zip, symlinks in a folder | Skipped and reported, never followed |
+| More than 5,000 entries; 200 MB unpacked; image over 20 MB; text over 1 MB | Over the total or entry limits: whole import refused. Over a single file's limit: file skipped |
+| Compression bomb (over 100:1) or a header lying about its size | Refused; inflating stops at the cap instead of finishing |
+| Password-protected, zip64, damaged, or checksum-mismatched zips | Refused, no crash (including 300 randomly damaged zips) |
+| `campaign.yaml`, `.forge/`, files outside `entities/` and `assets/` | Ignored and reported; a reply can never change them |
+| YAML aliases, duplicate keys, non-UTF-8 | The item is invalid, other items continue |
+| Claimed provenance (`origin`, `reviewedAt`, ...) | Stripped and reported; only the app sets labels |
+| `javascript:` links, `<script>`, raw HTML | Stay inert text; only https, http and mailto links open, after confirmation |
+| Remote images (`![](https://...)`) | Error: nothing is ever fetched |
+| Fake or oversized pictures, SVG | Checked by magic bytes and size; refused |
+| A file edited between review and apply | Skipped and reported; never overwritten |
+| A crash half way through applying | Nothing written, nothing labelled (tested with an injected failure) |
+
+Undo keeps its own copy of every replaced file in `.forge/imports/<id>/before/`,
+so pruning old backups cannot break it, and it never discards files edited since.
+
+The IP watchlist is advisory text matching. It cannot know whether a name is
+protected and never claims to.
 
 The symbolic link tests do not run on Windows, because creating links there needs
 extra rights.

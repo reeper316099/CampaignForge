@@ -5,9 +5,11 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:crypto/crypto.dart';
 import 'package:path/path.dart' as p;
 
 import '../domain/campaign/campaign_model.dart';
+import '../domain/campaign/image_check.dart';
 import '../domain/campaign/index.dart';
 import '../domain/campaign/links.dart';
 import '../domain/campaign/provenance.dart';
@@ -16,6 +18,8 @@ import '../domain/format/front_matter.dart';
 import '../domain/format/issue.dart';
 import '../domain/format/slug.dart';
 import '../domain/format/yaml_writer.dart';
+import '../domain/importing/import_session.dart';
+import '../domain/importing/plan.dart';
 import '../domain/pack/entity_file.dart';
 import '../domain/pack/pack_model.dart';
 import 'backups.dart';
@@ -25,6 +29,7 @@ import 'network_block.dart';
 import 'transaction.dart';
 import 'watcher.dart';
 
+part 'campaign_repo_imports.dart';
 part 'campaign_repo_operations.dart';
 
 const String _infoPath = 'campaign.yaml';

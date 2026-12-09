@@ -1,0 +1,3 @@
+- Use only game mechanics that exist in the System Reference Document 5.2.1.
+- Do not reproduce text from published Dungeons & Dragons books.
+- Do not use characters, places or monsters that belong to Wizards of the Coast; invent your own.

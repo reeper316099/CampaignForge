@@ -37,6 +37,15 @@ Kinds: `string`, `text`, `int`, `number`, `bool`, `enum`, `dice`, `ref`,
 
 Field keys cannot reuse a common key or a provenance key.
 
+## Prompt keys in `pack.yaml`
+
+- `presets`: list of `{key, label, file}`; `file` is Markdown guidance added to the
+  prompt's TASK section.
+- `prompt_rules`: Markdown file of extra rules appended to RULES.
+- `prompt_check`: one sentence added to the SELF-CHECK section.
+- `watchlist`: YAML file with `names:`, a list of names to warn about on import.
+  A campaign can override it with `.forge/ip-watchlist.yaml`.
+
 ## Loading
 
 A broken pack is rejected with reasons. An unknown view falls back to `generic`

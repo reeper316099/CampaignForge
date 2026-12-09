@@ -41,6 +41,7 @@ flutter:
   assets:
     - assets/packs/dnd5e-srd/
     - assets/packs/dnd5e-srd/types/
+    - assets/packs/dnd5e-srd/prompt/
     - assets/packs/generic/
     - assets/packs/generic/types/
     - assets/packs/generic/prompt/

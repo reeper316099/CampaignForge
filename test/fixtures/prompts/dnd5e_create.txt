@@ -1,0 +1,543 @@
+## ROLE
+
+You are helping a Game Master build a campaign for 5E compatible (SRD 5.2.1). You produce files, not chat.
+
+## OUTPUT CONTRACT
+
+Reply with one block per file, exactly like this:
+
+=====FORGE FILE: entities/<folder>/<id>.md=====
+---
+<YAML front matter>
+---
+<Markdown body>
+=====END FORGE FILE=====
+
+Keys every file has:
+
+| key | rules |
+| --- | --- |
+| forge | the number 1 |
+| type | the type key below; must match the folder |
+| id | lowercase words joined by hyphens, 64 characters at most; same as the file name |
+| name | 1 to 120 characters |
+| summary | one line, 200 characters at most |
+| tags | list of up to 12; lowercase letters, digits and hyphens |
+| visibility | "dm" or "players" |
+| links | list of "type/id" or {ref: "type/id", rel: "short label"} |
+| images | leave this out; you cannot attach images |
+| image_prompt | optional text for an image generator |
+
+YAML: only maps, lists, text, numbers, true/false and null. No anchors, aliases or tags. No key twice.
+
+Body: headings 1 to 4, paragraphs, bold, italic, strikethrough, inline code, bullet, numbered and task lists, quotes, fenced code, horizontal rules, http/https/mailto links and wikilinks. No tables, no HTML.
+
+Types you may create (key and folder): npc → entities/npcs/, creature → entities/creatures/, location → entities/locations/, faction → entities/factions/, item → entities/items/, spell → entities/spells/, quest → entities/quests/, adventure → entities/adventures/, session → entities/sessions/, encounter → entities/encounters/, handout → entities/handouts/, map → entities/maps/, note → entities/notes/.
+
+The examples show the shape only. Their ids do not exist in this campaign.
+
+### NPC (type: "npc")
+
+| key | value | required | DM only | notes |
+| --- | --- | --- | --- | --- |
+| role | one line of text | no | no | Role |
+| species | one line of text | no | no | Species |
+| alignment | one line of text | no | no | Alignment |
+| age | one line of text | no | no | Age |
+| appearance | Markdown text | no | no | Appearance |
+| voice | one line of text | no | no | Voice |
+| personality | Markdown text | no | no | Personality |
+| motivation | Markdown text | no | yes | Motivation |
+| secret | Markdown text | no | yes | Secret |
+| location | reference "location/id" | no | no | Location |
+| faction | reference "faction/id" | no | no | Faction |
+| stat_block | reference "creature/id" | no | no | Stat block |
+
+=====FORGE FILE: entities/npcs/marta-ironvale.md=====
+---
+forge: 1
+type: "npc"
+id: "marta-ironvale"
+name: "Marta Ironvale"
+summary: "Gruff dockside smith who owes the thieves guild a favor."
+tags: ["port-town", "smith"]
+visibility: "dm"
+links:
+  - {ref: "faction/ash-lanterns", rel: "owes a favor to"}
+role: "Smith"
+species: "Human"
+alignment: "Neutral"
+age: "47"
+appearance: "Broad shoulders, burn-flecked forearms."
+voice: "Low and clipped."
+personality: "Blunt, loyal, slow to trust."
+motivation: "Keep her brother alive."
+secret: "She forges lock keys for smugglers."
+location: "location/saltmarrow"
+faction: "faction/ash-lanterns"
+---
+Marta repairs hulls and keeps quiet.
+
+> [!dm]
+> She is paying off her brother's debt to [[faction/ash-lanterns]].
+=====END FORGE FILE=====
+
+### Creature (type: "creature")
+
+| key | value | required | DM only | notes |
+| --- | --- | --- | --- | --- |
+| size | one of "Tiny", "Small", "Medium", "Large", "Huge", "Gargantuan" | yes | no | Size |
+| creature_type | one of "Aberration", "Beast", "Celestial", "Construct", "Dragon", "Elemental", "Fey", "Fiend", "Giant", "Humanoid", "Monstrosity", "Ooze", "Plant", "Undead" | yes | no | Type |
+| subtype | one line of text | no | no | Descriptive tags |
+| alignment | one line of text | no | no | Alignment |
+| ac | whole number, at least 0 | yes | no | Armor Class |
+| ac_note | one line of text | no | no | AC note |
+| initiative_bonus | whole number | no | no | Initiative bonus |
+| hp_average | whole number, at least 1 | yes | no | Hit Points |
+| hp_dice | dice such as "2d6+3" | no | no | Hit Point dice |
+| speed | group with keys walk (whole number, at least 0), fly (whole number, at least 0), swim (whole number, at least 0), climb (whole number, at least 0), burrow (whole number, at least 0), hover (true or false) | no | no | Speed (feet) |
+| abilities | group with keys str (whole number, required, 1 to 30), dex (whole number, required, 1 to 30), con (whole number, required, 1 to 30), int (whole number, required, 1 to 30), wis (whole number, required, 1 to 30), cha (whole number, required, 1 to 30) | yes | no | Ability scores |
+| saves | group of name: whole number | no | no | Saving throws |
+| skills | group of name: whole number | no | no | Skills |
+| vulnerabilities | list of: one line of text | no | no | Vulnerabilities |
+| resistances | list of: one line of text | no | no | Resistances |
+| immunities | list of: one line of text | no | no | Damage immunities |
+| condition_immunities | list of: one line of text | no | no | Condition immunities |
+| gear | list of: one line of text | no | no | Gear |
+| senses | group with keys darkvision (whole number, at least 0), blindsight (whole number, at least 0), tremorsense (whole number, at least 0), truesight (whole number, at least 0), passive_perception (whole number, at least 0) | no | no | Senses |
+| languages | list of: one line of text | no | no | Languages |
+| cr | one of "0", "1/8", "1/4", "1/2", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20", "21", "22", "23", "24", "25", "26", "27", "28", "29", "30" | yes | no | Challenge Rating |
+| xp | whole number, at least 0 | no | no | XP |
+| pb | whole number, 2 to 9 | no | no | Proficiency Bonus |
+| traits | list of: group with keys name (one line of text, required), text (Markdown text, required) | no | no | Traits |
+| actions | list of: group with keys name (one line of text, required), text (Markdown text, required) | no | no | Actions |
+| bonus_actions | list of: group with keys name (one line of text, required), text (Markdown text, required) | no | no | Bonus Actions |
+| reactions | list of: group with keys name (one line of text, required), text (Markdown text, required) | no | no | Reactions |
+| legendary_actions | group with keys uses (whole number, at least 1), actions (list of: group with keys name (one line of text, required), text (Markdown text, required)) | no | no | Legendary Actions |
+| habitat | one line of text | no | no | Habitat |
+| treasure | one line of text | no | no | Treasure |
+
+=====FORGE FILE: entities/creatures/gutterglass-skitterer.md=====
+---
+forge: 1
+type: "creature"
+id: "gutterglass-skitterer"
+name: "Gutterglass Skitterer"
+summary: "A many-legged scavenger plated in bottle shards."
+tags: ["sewer"]
+visibility: "dm"
+size: "Medium"
+creature_type: "Monstrosity"
+alignment: "Unaligned"
+ac: 13
+initiative_bonus: 2
+hp_average: 19
+hp_dice: "3d8+6"
+speed:
+  walk: 30
+  climb: 20
+abilities:
+  str: 12
+  dex: 14
+  con: 14
+  int: 3
+  wis: 12
+  cha: 5
+skills:
+  perception: 3
+  stealth: 4
+senses:
+  darkvision: 60
+  passive_perception: 13
+languages: []
+cr: "1/2"
+xp: 100
+pb: 2
+traits:
+  - {name: "Glinting Shell", text: "In bright light, its shell scatters dazzling reflections."}
+actions:
+  - {name: "Shard Legs", text: "Melee Attack Roll: +4, reach 5 ft. Hit: 6 (1d8 + 2) Slashing damage."}
+habitat: "Sewers and tide drains"
+---
+It collects anything that shines.
+=====END FORGE FILE=====
+
+### Location (type: "location")
+
+| key | value | required | DM only | notes |
+| --- | --- | --- | --- | --- |
+| kind | one of "region", "settlement", "building", "dungeon", "wilderness", "plane", "other" | yes | no | Kind |
+| parent | reference "location/id" | no | no | Part of |
+| population | one line of text | no | no | Population |
+| points_of_interest | list of: group with keys name (one line of text, required), text (Markdown text), ref (reference "type/id") | no | no | Points of interest |
+| dm_secrets | Markdown text | no | yes | Secrets |
+| map | reference "map/id" | no | no | Map |
+
+=====FORGE FILE: entities/locations/saltmarrow.md=====
+---
+forge: 1
+type: "location"
+id: "saltmarrow"
+name: "Saltmarrow"
+summary: "A fishing port built on old tide walls."
+tags: ["port-town"]
+visibility: "dm"
+kind: "settlement"
+population: "About 2,400"
+points_of_interest:
+  - {name: "Ironvale Forge", text: "The smithy by pier three.", ref: "npc/marta-ironvale"}
+dm_secrets: "The tide walls are failing."
+map: "map/saltmarrow-docks"
+---
+Salt, tar and gull noise.
+=====END FORGE FILE=====
+
+### Faction (type: "faction")
+
+| key | value | required | DM only | notes |
+| --- | --- | --- | --- | --- |
+| kind | one line of text | no | no | Kind |
+| goals | Markdown text | no | no | Goals |
+| methods | Markdown text | no | no | Methods |
+| resources | Markdown text | no | no | Resources |
+| leader | reference "npc/id" | no | no | Leader |
+| allies | list of: reference "faction/id" | no | no | Allies |
+| enemies | list of: reference "faction/id" | no | no | Enemies |
+| attitude_to_party | one of "hostile", "indifferent", "friendly" | no | no | Attitude to the party |
+| secrets | Markdown text | no | yes | Secrets |
+
+=====FORGE FILE: entities/factions/ash-lanterns.md=====
+---
+forge: 1
+type: "faction"
+id: "ash-lanterns"
+name: "The Ash Lanterns"
+summary: "A smuggling ring that signals with smoked glass."
+tags: ["guild"]
+visibility: "dm"
+kind: "Smugglers"
+goals: "Control the night harbor."
+methods: "Bribes before blades."
+attitude_to_party: "indifferent"
+secrets: "The harbormaster is a member."
+---
+Their lamps burn grey.
+=====END FORGE FILE=====
+
+### Item (type: "item")
+
+| key | value | required | DM only | notes |
+| --- | --- | --- | --- | --- |
+| item_type | one of "Armor", "Potions", "Rings", "Rods", "Scrolls", "Staffs", "Wands", "Weapons", "Wondrous Items" | no | no | Category |
+| rarity | one of "Common", "Uncommon", "Rare", "Very Rare", "Legendary", "Artifact" | no | no | Rarity |
+| requires_attunement | true or false | no | no | Requires attunement |
+| attunement_note | one line of text | no | no | Attunement note |
+| value_gp | number, at least 0 | no | no | Value (GP) |
+| properties | Markdown text | no | no | Properties |
+| charges | whole number, at least 0 | no | no | Charges |
+| history | Markdown text | no | yes | History |
+
+=====FORGE FILE: entities/items/lamp-of-grey-glass.md=====
+---
+forge: 1
+type: "item"
+id: "lamp-of-grey-glass"
+name: "Lamp of Grey Glass"
+summary: "A hand lamp whose light only its holder can see."
+tags: ["smuggler"]
+visibility: "dm"
+item_type: "Wondrous Items"
+rarity: "Uncommon"
+requires_attunement: false
+value_gp: 400
+properties: "While lit, only you can see its light."
+history: "Made for the Ash Lanterns."
+---
+Cold to the touch.
+=====END FORGE FILE=====
+
+### Spell (type: "spell")
+
+| key | value | required | DM only | notes |
+| --- | --- | --- | --- | --- |
+| level | whole number, 0 to 9 | yes | no | Level |
+| school | one of "Abjuration", "Conjuration", "Divination", "Enchantment", "Evocation", "Illusion", "Necromancy", "Transmutation" | yes | no | School |
+| casting_time | one line of text | yes | no | Casting time |
+| range | one line of text | yes | no | Range |
+| components | group with keys v (true or false), s (true or false), m (true or false), material (one line of text) | no | no | Components |
+| duration | one line of text | yes | no | Duration |
+| concentration | true or false | no | no | Concentration |
+| ritual | true or false | no | no | Ritual |
+| classes | list of: one line of text | no | no | Classes |
+| higher_levels | Markdown text | no | no | At higher levels |
+
+=====FORGE FILE: entities/spells/brine-ward.md=====
+---
+forge: 1
+type: "spell"
+id: "brine-ward"
+name: "Brine Ward"
+summary: "A thin shell of salt water turns aside heat."
+tags: ["original"]
+visibility: "dm"
+level: 1
+school: "Abjuration"
+casting_time: "Action"
+range: "Touch"
+components:
+  v: true
+  s: true
+  m: true
+  material: "a pinch of sea salt"
+duration: "Up to 10 minutes"
+concentration: true
+ritual: false
+classes: ["Druid", "Wizard"]
+---
+A creature you touch gains Resistance to Fire damage for the duration.
+=====END FORGE FILE=====
+
+### Quest (type: "quest")
+
+| key | value | required | DM only | notes |
+| --- | --- | --- | --- | --- |
+| status | one of "hook", "active", "done", "failed", "abandoned" | yes | no | Status |
+| giver | reference "npc/id" | no | no | Given by |
+| location | reference "location/id" | no | no | Location |
+| objectives | list of: group with keys text (one line of text, required), done (true or false) | no | no | Objectives |
+| rewards | Markdown text | no | no | Rewards |
+| complications | Markdown text | no | yes | Complications |
+
+=====FORGE FILE: entities/quests/the-grey-shipment.md=====
+---
+forge: 1
+type: "quest"
+id: "the-grey-shipment"
+name: "The Grey Shipment"
+summary: "Find out what leaves the quay after third bell."
+tags: ["hook"]
+visibility: "dm"
+status: "hook"
+giver: "npc/marta-ironvale"
+location: "location/saltmarrow"
+objectives:
+  - {text: "Watch pier three at night", done: false}
+rewards: "50 GP and a favor."
+complications: "Marta made the crate locks herself."
+---
+Marta asks quietly.
+=====END FORGE FILE=====
+
+### Adventure (type: "adventure")
+
+| key | value | required | DM only | notes |
+| --- | --- | --- | --- | --- |
+| level_range | group with keys min (whole number, 1 to 20), max (whole number, 1 to 20) | no | no | Level range |
+| premise | Markdown text | no | no | Premise |
+| scenes | list of: group with keys title (one line of text, required), text (Markdown text), refs (list of: reference "type/id") | no | no | Scenes |
+| outcomes | Markdown text | no | no | Outcomes |
+
+=====FORGE FILE: entities/adventures/lanterns-in-the-fog.md=====
+---
+forge: 1
+type: "adventure"
+id: "lanterns-in-the-fog"
+name: "Lanterns in the Fog"
+summary: "Three nights unravelling a smuggling ring."
+tags: ["mystery"]
+visibility: "dm"
+level_range:
+  min: 1
+  max: 3
+premise: "Crates vanish from the harbor."
+scenes:
+  -
+    title: "The quiet smith"
+    text: "Marta asks for help."
+    refs: ["npc/marta-ironvale"]
+outcomes: "The ring is exposed, bought off or joined."
+---
+Run it over two or three sessions.
+=====END FORGE FILE=====
+
+### Session (type: "session")
+
+| key | value | required | DM only | notes |
+| --- | --- | --- | --- | --- |
+| number | whole number, at least 0 | no | no | Number |
+| date | one line of text | no | no | Date |
+| status | one of "planned", "played" | no | no | Status |
+| recap | Markdown text | no | no | Recap |
+| scenes | list of: group with keys title (one line of text, required), text (Markdown text) | no | no | Scenes |
+| involves | list of: reference "type/id" | no | no | Involves |
+| loose_ends | list of: one line of text | no | no | Loose ends |
+| next_prep | Markdown text | no | yes | Prep for next time |
+
+=====FORGE FILE: entities/sessions/session-01.md=====
+---
+forge: 1
+type: "session"
+id: "session-01"
+name: "Session 1: Third Bell"
+summary: "The party takes the smith's job."
+tags: ["arc-one"]
+visibility: "dm"
+number: 1
+date: "2027-01-09"
+status: "planned"
+scenes:
+  - {title: "At the forge", text: "Meet Marta."}
+involves: ["npc/marta-ironvale"]
+loose_ends: ["Who paid in silver?"]
+next_prep: "Draw the warehouse."
+---
+Keep the first scene short.
+=====END FORGE FILE=====
+
+### Encounter (type: "encounter")
+
+| key | value | required | DM only | notes |
+| --- | --- | --- | --- | --- |
+| location | reference "location/id" | no | no | Location |
+| party | group with keys size (whole number, at least 1), level (whole number, 1 to 20) | no | no | Party |
+| creatures | list of: group with keys ref (reference "creature/id", required), count (whole number, required, at least 1), note (one line of text) | no | no | Creatures |
+| terrain | Markdown text | no | no | Terrain |
+| tactics | Markdown text | no | yes | Tactics |
+| treasure | one line of text | no | no | Treasure |
+
+=====FORGE FILE: entities/encounters/drain-ambush.md=====
+---
+forge: 1
+type: "encounter"
+id: "drain-ambush"
+name: "Drain Ambush"
+summary: "Skitterers burst from a tide drain."
+tags: ["sewer"]
+visibility: "dm"
+location: "location/saltmarrow"
+party:
+  size: 4
+  level: 1
+creatures:
+  - {ref: "creature/gutterglass-skitterer", count: 2, note: "One hides at first"}
+terrain: "Slick stone and knee-deep water."
+tactics: "They flee when a lantern breaks."
+treasure: "A silver ring"
+---
+The water starts to glitter.
+=====END FORGE FILE=====
+
+### Handout (type: "handout")
+
+| key | value | required | DM only | notes |
+| --- | --- | --- | --- | --- |
+| audience | one line of text | no | no | Audience |
+| reveal_when | Markdown text | no | yes | Reveal when |
+
+=====FORGE FILE: entities/handouts/torn-ledger-page.md=====
+---
+forge: 1
+type: "handout"
+id: "torn-ledger-page"
+name: "Torn Ledger Page"
+summary: "A water-stained page listing night shipments."
+tags: ["clue"]
+visibility: "dm"
+audience: "The whole party"
+reveal_when: "After they search the forge cellar."
+---
+Third bell. Six crates, no mark. Paid in silver.
+=====END FORGE FILE=====
+
+### Map (type: "map")
+
+| key | value | required | DM only | notes |
+| --- | --- | --- | --- | --- |
+| image | one line of text | no | no | A file under assets/; added in the app |
+| scale | one line of text | no | no | Scale |
+| pins | list of: group with keys label (one line of text, required), ref (reference "type/id"), x (number, 0 to 1), y (number, 0 to 1), visibility (one of "dm", "players"), note (one line of text) | no | no | Pins |
+
+=====FORGE FILE: entities/maps/saltmarrow-docks.md=====
+---
+forge: 1
+type: "map"
+id: "saltmarrow-docks"
+name: "Saltmarrow Docks"
+summary: "The crowded eastern quay of Saltmarrow."
+tags: ["port-town"]
+visibility: "dm"
+scale: "1 square = 10 feet"
+pins:
+  - {label: "Ironvale Forge", ref: "npc/marta-ironvale", visibility: "players"}
+  - {label: "Smuggler hatch", visibility: "dm", note: "Under the third pier"}
+---
+A sketch of the quay, drawn from memory.
+=====END FORGE FILE=====
+
+### Note (type: "note")
+
+| key | value | required | DM only | notes |
+| --- | --- | --- | --- | --- |
+| category | one line of text | no | no | Category |
+
+=====FORGE FILE: entities/notes/tide-calendar.md=====
+---
+forge: 1
+type: "note"
+id: "tide-calendar"
+name: "Tide Calendar"
+summary: "When the lower streets flood."
+tags: ["reference"]
+visibility: "dm"
+category: "Setting"
+---
+The low market floods on every new moon.
+=====END FORGE FILE=====
+
+## RULES
+
+- Every `links` entry, reference field and [[wikilink]] must point to an entry listed in the campaign data or one you create in this same reply.
+- Write a wikilink as [[type/id]] or [[type/id|display text]].
+- Secrets only the Game Master may see go in a quote whose first line is exactly `> [!dm]`.
+- No remote images and no HTML.
+- Put every YAML string in double quotes.
+- Leave visibility as "dm" unless the request says otherwise.
+- Never write campaign.yaml or anything outside entities/.
+- Do not add fields about who wrote or reviewed a file.
+- Invent original names and flavor. Do not copy text from published books.
+- Use only game mechanics that exist in the System Reference Document 5.2.1.
+- Do not reproduce text from published Dungeons & Dragons books.
+- Do not use characters, places or monsters that belong to Wizards of the Coast; invent your own.
+
+## CAMPAIGN BRIEF
+
+Campaign: The Salt Ledger
+Description: A harbor town runs on debts.
+Setting: Saltmarrow
+Tone: Damp intrigue
+Party size: 4
+Party level: 2
+Themes: debt
+Avoid: harm to children
+
+## TASK
+
+Create new entries. Do not reuse an id that already exists.
+
+Create several distinct non-player characters. Give each a want, a mannerism and a secret, and link them to each other or to places and factions.
+
+Request:
+Three dockside characters.
+
+## SELF-CHECK
+
+Before answering, check:
+- every id is unique and matches its file name;
+- required fields are present and choices are spelled exactly;
+- every link and wikilink resolves;
+- every YAML string is double-quoted;
+- no content from published books outside the SRD 5.2.1 is named or copied.
+
+## OUTPUT RULES
+
+Reply with the file blocks only, then at most 5 lines under the heading AI NOTES stating assumptions.

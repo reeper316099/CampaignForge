@@ -1,0 +1,12 @@
+# Advisory only; this is not a legal list and not legal advice.
+# Source: the SRD page on D&D Beyond names these as intentionally left out.
+# Checked against the SRD 5.2.1 PDF: the first five do not appear in it; the
+# last one does appear, although the page says it will not.
+# To use your own list for one campaign, put .forge/ip-watchlist.yaml in it.
+names:
+  - "Artificer"
+  - "Aasimar"
+  - "Beholder"
+  - "Strahd"
+  - "Orcus"
+  - "Tiamat"

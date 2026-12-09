@@ -140,3 +140,19 @@ String serializeEntity(
   return '---\n${writeYaml(orderedData(type, data))}---\n'
       '${trimmed.isEmpty ? '' : '$trimmed\n'}';
 }
+
+/// The text of the placeholder made for a link that points at nothing.
+String stubContent(TypeDefinition type, String slug) {
+  final name = [
+    for (final w in slug.split('-')) '${w[0].toUpperCase()}${w.substring(1)}',
+  ].join(' ');
+  return serializeEntity(type, {
+    'forge': 1,
+    'type': type.key,
+    'id': slug,
+    'name': name,
+    'summary': 'Stub created for missing link',
+    'tags': ['stub'],
+    'visibility': 'dm',
+  }, '');
+}

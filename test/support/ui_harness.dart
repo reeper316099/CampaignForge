@@ -32,6 +32,21 @@ class FakePlatform extends PlatformServices {
   /// Picture files "chosen" next.
   List<String> images = [];
 
+  /// Zip "chosen" next.
+  String? zip;
+
+  /// Files "saved" by the user, by name.
+  final saved = <String, String>{};
+
+  @override
+  Future<String?> pickZip() async => zip;
+
+  @override
+  Future<bool> saveText(String suggestedName, String content) async {
+    saved[suggestedName] = content;
+    return true;
+  }
+
   /// Picture on the "clipboard".
   Uint8List? clipboard;
 

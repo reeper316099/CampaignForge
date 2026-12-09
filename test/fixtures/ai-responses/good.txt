@@ -1,0 +1,37 @@
+Here are your files.
+
+=====FORGE FILE: entities/npcs/pell-harrow.md=====
+---
+forge: 1
+type: "npc"
+id: "pell-harrow"
+name: "Pell Harrow"
+summary: "A ferry clerk who counts everything twice."
+tags: ["harbor"]
+visibility: "dm"
+role: "Clerk"
+location: "location/saltmarrow"
+links:
+  - {ref: "npc/marta-ironvale", rel: "buys anchors from"}
+---
+Pell keeps the ferry tallies at [[location/saltmarrow]].
+
+> [!dm]
+> Pell reports to [[npc/the-quiet-buyer]].
+=====END FORGE FILE=====
+
+=====FORGE FILE: entities/npcs/marta-ironvale.md=====
+---
+forge: 1
+type: "npc"
+id: "marta-ironvale"
+name: "Marta Ironvale"
+summary: "A smith who now fears the water."
+tags: ["harbor", "smith"]
+visibility: "players"
+---
+Marta works only by day.
+=====END FORGE FILE=====
+
+AI NOTES
+- I assumed the ferry still runs.

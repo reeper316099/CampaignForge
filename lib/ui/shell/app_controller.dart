@@ -174,6 +174,8 @@ class AppController extends ChangeNotifier {
             repo,
             now: now,
             platform: platform,
+            promptWarnChars: settings.settings.promptWarnChars,
+            onPromptLimit: (n) => unawaited(settings.setPromptWarnChars(n)),
           );
           campaign = controller;
           if (watchFiles) await controller.startWatching();

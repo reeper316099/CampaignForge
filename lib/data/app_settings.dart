@@ -31,6 +31,7 @@ class AppSettings {
     this.windowBounds,
     this.campaignsFolder,
     this.enabledPacks = const {},
+    this.promptWarnChars = 60000,
   });
 
   /// Reads settings from decoded JSON, ignoring anything with the wrong shape.
@@ -62,6 +63,10 @@ class AppSettings {
         final List<Object?> l => l.whereType<String>().toSet(),
         _ => const {},
       },
+      promptWarnChars: switch (json['promptWarnChars']) {
+        final int n when n >= 1000 && n <= 10000000 => n,
+        _ => 60000,
+      },
     );
   }
 
@@ -77,17 +82,22 @@ class AppSettings {
   /// User-added packs the user has looked at and switched on.
   final Set<String> enabledPacks;
 
+  /// The prompt size above which the AI Studio warns.
+  final int promptWarnChars;
+
   /// Returns a copy with the given values replaced.
   AppSettings copyWith({
     ThemeChoice? theme,
     WindowBounds? windowBounds,
     String? campaignsFolder,
     Set<String>? enabledPacks,
+    int? promptWarnChars,
   }) => AppSettings(
     theme: theme ?? this.theme,
     windowBounds: windowBounds ?? this.windowBounds,
     campaignsFolder: campaignsFolder ?? this.campaignsFolder,
     enabledPacks: enabledPacks ?? this.enabledPacks,
+    promptWarnChars: promptWarnChars ?? this.promptWarnChars,
   );
 
   /// Converts to JSON-ready data.
@@ -95,6 +105,7 @@ class AppSettings {
     'theme': theme.name,
     'campaignsFolder': ?campaignsFolder,
     if (enabledPacks.isNotEmpty) 'enabledPacks': enabledPacks.toList()..sort(),
+    if (promptWarnChars != 60000) 'promptWarnChars': promptWarnChars,
     if (windowBounds case final b?)
       'window': {'x': b.x, 'y': b.y, 'width': b.width, 'height': b.height},
   };
