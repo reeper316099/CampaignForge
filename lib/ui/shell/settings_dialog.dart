@@ -8,10 +8,8 @@ import 'package:material_ui/material_ui.dart';
 import '../../data/app_settings.dart';
 import '../../data/pack_source.dart';
 import '../common/dialogs.dart';
+import 'about_page.dart';
 import 'app_controller.dart';
-
-/// The version shown in About; keep in step with pubspec.yaml.
-const String appVersion = '0.1.0';
 
 /// Opens the settings dialog.
 Future<void> showSettingsDialog(BuildContext context, AppController app) =>
@@ -88,17 +86,7 @@ Future<void> showSettingsDialog(BuildContext context, AppController app) =>
                       TextButton.icon(
                         icon: const Icon(Icons.info_outline),
                         label: const Text('About and licenses'),
-                        onPressed: () => showAboutDialog(
-                          context: context,
-                          applicationName: 'Campaign Forge',
-                          applicationVersion: appVersion,
-                          children: const [
-                            Text(
-                              'A local-first campaign notebook. It makes no '
-                              'network connections and contains no AI.',
-                            ),
-                          ],
-                        ),
+                        onPressed: () => unawaited(showAboutPage(context)),
                       ),
                     ],
                   ),

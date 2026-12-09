@@ -4,7 +4,7 @@ Run on macOS (Apple M2) with Flutter 3.50.1 on the day of the Phase 11 commit.
 Windows and Linux are run by GitHub Actions on every push (see `docs/CI.md`);
 a green run means "ran and passed" there too. Anything not run is marked so.
 
-Full suite: 358 tests, ran and passed. Format, analyze and the four guards
+Full suite: 360 tests, ran and passed. Format, analyze and the four guards
 (`check_contrast`, `check_no_network`, `check_no_private`, `check_fixture_ip`):
 ran and passed.
 
@@ -53,7 +53,7 @@ generic pack (not run for 5E).
 | Leak test | PASS | `export_leak_test` |
 | Public-repo guards | PASS | `tool/check_*.dart` |
 | 10 SRD numbers: mine vs the SRD text | PASS on this Mac (15 rows, all match). Skipped on CI because the SRD file is private. | `srd_spot_test` |
-| Real-AI trial | NOT RUN (only you can run it) | `docs/AI-TRIAL.md` is still to write in Phase 13 |
+| Real-AI trial | NOT RUN (only you can run it) | `docs/AI-TRIAL.md` is ready for you to fill in |
 | Keyboard navigation and visible focus, screen reader labels | NOT RUN end to end; labels exist on the main controls and are covered in places by widget tests | |
 | Real native save dialogs, window size memory per OS, watcher on Windows/Linux | NOT RUN here; Windows and Linux only through CI | |
 

@@ -40,6 +40,8 @@ dev_dependencies:
 flutter:
   uses-material-design: true
   assets:
+    - LICENSE
+    - NOTICE.md
     - assets/fonts/
     - assets/packs/dnd5e-srd/
     - assets/packs/dnd5e-srd/types/
