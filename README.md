@@ -98,9 +98,9 @@ Releases are on the releases page:
 
 | System | File | Size (about) |
 | --- | --- | --- |
-| Windows 10/11 | `CampaignForge-<version>-windows-x64-setup.exe` or portable `.zip` | 28 MB |
+| Windows 10/11 | `CampaignForge-<version>-windows-x64-setup.exe` or portable `.zip` | 12 MB (setup), 15 MB (zip) |
 | macOS (Apple Silicon) | `CampaignForge-<version>-macos.dmg` | 29 MB |
-| Linux (x64) | `campaign-forge_<version>_amd64.deb` or `.tar.gz` | 23 MB |
+| Linux (x64) | `campaign-forge_<version>_amd64.deb` or `.tar.gz` | 10 MB (deb), 13 MB (tarball) |
 
 ### The builds are unsigned
 
@@ -146,7 +146,7 @@ Full threat model: [docs/SECURITY.md](docs/SECURITY.md).
 - **I have not yet tried it with real chatbots.** The format is built to be
   easy for them, but that is unproven until the trial in
   [docs/AI-TRIAL.md](docs/AI-TRIAL.md) is filled in.
-- **Installers are bigger than Tauri or Wails apps** (23 to 29 MB), the UI is
+- **Installers are bigger than Tauri or Wails apps** (10 to 27 MB), the UI is
   drawn by Flutter rather than native widgets, and Dart is niche outside Flutter.
 - Tables and headings 5-6 are not supported in entries (a file that uses them
   opens read-only so nothing is lost). YAML comments are not kept when the app saves.

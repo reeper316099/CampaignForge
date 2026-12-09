@@ -45,7 +45,7 @@ First person, for interviews. Numbers come from `docs/TEST-REPORT.md`.
    can't prove every rule right.
 
 8. **Tradeoffs.** Flutter gives one codebase for three desktops but the installers
-   are 23 to 29 MB, bigger than Tauri or Wails, and the UI is drawn by Flutter
+   are 10 to 27 MB, bigger than Tauri or Wails, and the UI is drawn by Flutter
    rather than native widgets. Dart is niche outside Flutter. I kept the rules
    logic out of the UI layer so it's testable without Flutter.
 
