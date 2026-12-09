@@ -4,6 +4,7 @@
 //
 // Update after an intended change: flutter test --update-goldens test/ui
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:campaign_forge/data/app_settings.dart';
 import 'package:campaign_forge/ui/campaign/campaign_controller.dart';
@@ -12,7 +13,38 @@ import 'package:material_ui/material_ui.dart';
 
 import '../support/ui_harness.dart';
 
+/// The share of pixels allowed to differ. Edge smoothing varies a little
+/// between macOS versions (up to 0.014% seen on CI); real layout changes are far
+/// larger.
+const double _tolerance = 0.0005;
+
+class _TolerantComparator extends LocalFileComparator {
+  _TolerantComparator(super.testFile);
+
+  @override
+  Future<bool> compare(Uint8List imageBytes, Uri golden) async {
+    final result = await GoldenFileComparator.compareLists(
+      imageBytes,
+      await getGoldenBytes(golden),
+    );
+    if (result.passed || result.diffPercent <= _tolerance) {
+      result.dispose();
+      return true;
+    }
+    final message = await generateFailureOutput(result, golden, basedir);
+    result.dispose();
+    throw FlutterError(message);
+  }
+}
+
 void main() {
+  setUpAll(() {
+    final base = (goldenFileComparator as LocalFileComparator).basedir;
+    goldenFileComparator = _TolerantComparator(
+      base.resolve('golden_test.dart'),
+    );
+  });
+
   for (final theme in [ThemeChoice.dark, ThemeChoice.light]) {
     testWidgets('dashboard ${theme.name}', (tester) async {
       final h = await Harness.create(tester, sample: true, theme: theme);

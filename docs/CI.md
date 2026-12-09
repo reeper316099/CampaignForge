@@ -22,7 +22,7 @@ The Linux job also needs `sudo` for `apt-get`.
 ## Screen tests
 
 - **Golden tests** (`test/ui/golden_test.dart`) compare screenshots pixel by
-  pixel. They run on macOS only, because rendering differs between systems. After
+  pixel, allowing 0.05% of pixels to differ. They run on macOS only, because rendering differs between systems. After
   an intended visual change, run `flutter test --update-goldens test/ui` and look
   at the new images before committing them. Text appears as blocks in them.
 - Tests time out after 90 seconds (`dart_test.yaml`), so a hang fails quickly.
