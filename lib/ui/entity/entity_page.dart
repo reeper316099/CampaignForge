@@ -6,6 +6,7 @@ import 'dart:async';
 import 'package:desktop_drop/desktop_drop.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../domain/campaign/encounter.dart';
 import '../../domain/campaign/provenance.dart';
 import '../../domain/export/player_view.dart';
 import '../../domain/format/entity_ref.dart';
@@ -398,6 +399,7 @@ class _EntityPageState extends State<EntityPage> {
             ],
           ),
         ),
+        if (type.view == 'encounter') _encounterXp(),
         if (open)
           ConstrainedBox(
             constraints: BoxConstraints(maxHeight: maxHeight),
@@ -408,6 +410,26 @@ class _EntityPageState extends State<EntityPage> {
           ),
         const Divider(height: 1),
       ],
+    );
+  }
+
+  /// The plain sum of XP for the listed creatures. Nothing else is claimed.
+  Widget _encounterXp() {
+    final sum = encounterXp(_draft.data, (ref) {
+      final xp = _c.repo.read(ref)?.parsed.data?['xp'];
+      return xp is int ? xp : null;
+    });
+    final missing = sum.unknown.length;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
+      child: Semantics(
+        liveRegion: true,
+        child: Text(
+          'Total XP from listed creatures: ${sum.total}'
+          '${missing == 0 ? '' : ' ($missing listed with no XP, not counted)'}',
+          style: Theme.of(context).textTheme.titleSmall,
+        ),
+      ),
     );
   }
 

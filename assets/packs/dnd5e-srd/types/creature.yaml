@@ -4,7 +4,7 @@ plural: "creatures"
 icon: "pets"
 view: "statblock"
 list_columns: ["name", "cr", "creature_type", "size"]
-validators: []
+validators: ["abilities_in_range", "cr_xp_match", "pb_matches_cr", "hp_matches_dice", "save_bonus_plausible", "skill_bonus_plausible", "passive_perception_matches"]
 fields:
   - {key: "size", label: "Size", kind: "enum", values: ["Tiny", "Small", "Medium", "Large", "Huge", "Gargantuan"], required: true}
   - {key: "creature_type", label: "Type", kind: "enum", values: ["Aberration", "Beast", "Celestial", "Construct", "Dragon", "Elemental", "Fey", "Fiend", "Giant", "Humanoid", "Monstrosity", "Ooze", "Plant", "Undead"], required: true}

@@ -46,6 +46,27 @@ Field keys cannot reuse a common key or a provenance key.
 - `watchlist`: YAML file with `names:`, a list of names to warn about on import.
   A campaign can override it with `.forge/ip-watchlist.yaml`.
 
+## The 5E pack's checks
+
+All are advisory warnings worded "looks inconsistent with SRD guidance, verify".
+Tables live in `lib/domain/pack/validators/dnd5e.dart`, copied from SRD 5.2.1 and
+compared with the SRD text by `test/domain/srd_spot_test.dart` (which needs the
+private `reference/srd.txt`, so CI skips it).
+
+| Name | Checks |
+| --- | --- |
+| `abilities_in_range` | scores are 1 to 30 |
+| `cr_xp_match` | XP equals the CR table (CR 0 accepts 0 or 10) |
+| `pb_matches_cr` | Proficiency Bonus equals the CR band |
+| `hp_matches_dice` | average = dice average rounded down + bonus; bonus = Constitution modifier x dice |
+| `save_bonus_plausible` | a save is the modifier, or modifier + Proficiency Bonus |
+| `skill_bonus_plausible` | a skill is the modifier, + bonus, or + 2x bonus (Expertise) |
+| `passive_perception_matches` | 10 + Perception bonus (or Wisdom modifier) |
+
+`attribution: "attribution.md"` in `pack.yaml` names the text added to exports and
+shown in About. Faction attitudes use the SRD's own three: hostile, indifferent,
+friendly. The encounter view shows only "Total XP from listed creatures".
+
 ## Loading
 
 A broken pack is rejected with reasons. An unknown view falls back to `generic`
