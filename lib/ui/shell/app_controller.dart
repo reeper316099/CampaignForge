@@ -74,7 +74,11 @@ class AppController extends ChangeNotifier {
   int _running = 0;
 
   /// True while an action is still working.
-  bool get busy => _running > 0 || opening != null || (campaign?.busy ?? false);
+  bool get busy =>
+      _running > 0 ||
+      opening != null ||
+      settings.saving ||
+      (campaign?.busy ?? false);
 
   /// Folder new campaigns are created in.
   String get campaignsFolder =>
