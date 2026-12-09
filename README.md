@@ -99,7 +99,7 @@ Releases are on the releases page:
 | System | File | Size (about) |
 | --- | --- | --- |
 | Windows 10/11 | `CampaignForge-<version>-windows-x64-setup.exe` or portable `.zip` | 12 MB (setup), 15 MB (zip) |
-| macOS (Apple Silicon) | `CampaignForge-<version>-macos.dmg` | 29 MB |
+| macOS (Apple Silicon) | `CampaignForge-<version>-macos.dmg` | 27 MB |
 | Linux (x64) | `campaign-forge_<version>_amd64.deb` or `.tar.gz` | 10 MB (deb), 13 MB (tarball) |
 
 ### The builds are unsigned
