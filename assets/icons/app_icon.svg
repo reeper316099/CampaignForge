@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+    <rect x="100" y="100" width="824" height="824" rx="185" fill="#2d2350"/>
+  <circle cx="512" cy="372" r="230" fill="#ff7a2f" fill-opacity="0.22"/>
+  <circle cx="512" cy="372" r="150" fill="#ff7a2f" fill-opacity="0.25"/>
+  <!-- anvil: face, horn, waist, base -->
+  <path d="M232 450 H700 C760 450 800 420 826 380 L842 380 C838 470 790 540 700 556 H648
+           C640 600 650 640 690 668 L722 690 V744 H302 V690 L334 668
+           C374 640 384 600 376 556 H330 C268 556 232 520 232 450 Z" fill="#d9d2f2"/>
+  <rect x="268" y="736" width="488" height="40" rx="12" fill="#8f84bd"/>
+  <!-- sparks -->
+  <g fill="#ffb35c">
+    <path d="M512 250 l22 52 52 22 -52 22 -22 52 -22 -52 -52 -22 52 -22z"/>
+    <path d="M628 208 l10 24 24 10 -24 10 -10 24 -10 -24 -24 -10 24 -10z"/>
+    <path d="M404 226 l8 18 18 8 -18 8 -8 18 -8 -18 -18 -8 18 -8z"/>
+  </g>
+</svg>

@@ -33,6 +33,11 @@ text is `assets/fonts/LICENSE-Roboto.txt`. Roboto covers Latin, Greek and
 Cyrillic; characters outside those (for example Chinese or Japanese) are left
 out of PDF exports, while Markdown and HTML exports keep them.
 
+## App icon
+
+The app icon (an anvil with sparks) is original artwork made for this project
+and is covered by the MIT license. Its source is `assets/icons/app_icon.svg`.
+
 ## Other software
 
 Third-party packages and their licenses are listed in
