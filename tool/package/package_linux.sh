@@ -49,4 +49,5 @@ CONTROL
 DEB="dist/campaign-forge_${VERSION}_amd64.deb"
 dpkg-deb --root-owner-group --build "$ROOT" "$DEB"
 dpkg-deb --info "$DEB"
-dpkg-deb --contents "$DEB" | head -20
+dpkg-deb --contents "$DEB" > "$ROOT/contents.txt"
+head -20 "$ROOT/contents.txt"
