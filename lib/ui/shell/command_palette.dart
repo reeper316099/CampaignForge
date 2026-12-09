@@ -1,13 +1,14 @@
 /// Ctrl/Cmd+K: jump to an entry or run a command by typing.
 library;
 
+import 'dart:async';
+
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../domain/campaign/search.dart';
 import '../campaign/campaign_controller.dart';
 import '../campaign/entity_list.dart';
-import '../entity/quick_look.dart';
 import '../entity/type_icons.dart';
 
 /// One line in the palette.
@@ -84,7 +85,7 @@ class _PaletteState extends State<_Palette> {
         (
           icon: typeIcon(c.repo.pack.type(hit.entry.ref.type)?.icon),
           label: hit.entry.name,
-          run: () => showQuickLook(widget.page, c, hit.entry.ref),
+          run: () => unawaited(c.openEntry(hit.entry.ref)),
         ),
       for (final command in commands)
         if (command.label.toLowerCase().contains(words)) command,

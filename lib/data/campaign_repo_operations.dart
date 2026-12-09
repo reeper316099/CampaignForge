@@ -3,6 +3,7 @@
 part of 'campaign_repo.dart';
 
 const String _trashFolder = '.forge/trash';
+const String _pinsPath = '.forge/pins.json';
 
 /// One deleted entity that can be restored.
 typedef TrashItem = ({
@@ -78,6 +79,63 @@ extension CampaignOperations on CampaignRepo {
         _reindex(path);
         _notify();
         return ref;
+      });
+
+  /// Creates the placeholder for a link that points at nothing. Returns false
+  /// if the type is unknown or something already has that id.
+  Future<bool> createStub(EntityRef ref) => _locked(() async {
+    final type = pack.type(ref.type);
+    final path = pathFor(ref);
+    if (type == null || path == null || !isValidSlug(ref.slug)) return false;
+    if (files.exists(path)) return false;
+    final words = ref.slug.split('-');
+    final name = [
+      for (final w in words) '${w[0].toUpperCase()}${w.substring(1)}',
+    ].join(' ');
+    await files.write(
+      path,
+      serializeEntity(type, {
+        'forge': 1,
+        'type': type.key,
+        'id': ref.slug,
+        'name': name,
+        'summary': 'Stub created for missing link',
+        'tags': ['stub'],
+        'visibility': 'dm',
+      }, ''),
+    );
+    _provenance[ref] = ProvenanceRecord.human(_now());
+    await _saveProvenance();
+    _reindex(path);
+    _notify();
+    return true;
+  });
+
+  /// Entries the user pinned to the top of lists.
+  Set<EntityRef> get pins {
+    try {
+      final json = jsonDecode(files.readSync(_pinsPath) ?? '[]');
+      return {
+        if (json is List<Object?>)
+          for (final item in json.whereType<String>())
+            ?EntityRef.tryParse(item),
+      };
+    } on FormatException {
+      return {};
+    } on RefusedFile {
+      return {};
+    }
+  }
+
+  /// Pins or unpins an entry.
+  Future<void> setPinned(EntityRef ref, {required bool pinned}) =>
+      _locked(() async {
+        final next = {...pins.where((r) => r != ref), if (pinned) ref};
+        await files.write(
+          _pinsPath,
+          jsonEncode([for (final r in next) '$r']..sort()),
+        );
+        _notify();
       });
 
   /// Saves edits, but only if the file is still what the editor loaded.

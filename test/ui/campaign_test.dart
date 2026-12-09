@@ -187,11 +187,13 @@ void main() {
     expect(find.byType(Checkbox), findsNothing);
     expect(find.text('New NPC'), findsNothing);
 
-    // The open entry's quick look hides its link to the secret one.
+    // The entry page shows only what players may see.
     await _tap(tester, find.text('Aaron Open'));
+    expect(find.textContaining('Hello.', findRichText: true), findsOneWidget);
     expect(leak, findsNothing);
     expect(find.textContaining('Linked from'), findsNothing);
-    await _tap(tester, find.text('Close'));
+    expect(find.byType(TextFormField), findsNothing);
+    await _tap(tester, find.byTooltip('Back to the list'));
 
     // Searching for the secret must not even reveal that something matched.
     await tester.enterText(find.byType(TextField).first, secret);
@@ -210,7 +212,6 @@ void main() {
     await settle(tester);
     await tester.testTextInput.receiveAction(TextInputAction.done);
     await settle(tester);
-    expect(find.text('File: entities/npcs/sister-wren.md'), findsOneWidget);
-    expect(h.app.campaign, isNotNull);
+    expect('${h.app.campaign!.draft?.ref}', 'npc/sister-wren');
   });
 }

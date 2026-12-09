@@ -9,7 +9,6 @@ import '../../domain/campaign/campaign_model.dart';
 import '../../domain/campaign/entity_model.dart';
 import '../../domain/campaign/listing.dart';
 import '../../domain/format/entity_ref.dart';
-import '../entity/quick_look.dart';
 import '../entity/type_icons.dart';
 import '../theme/tokens.dart';
 import 'campaign_controller.dart';
@@ -89,6 +88,22 @@ class OverviewPage extends StatelessWidget {
             padding: const EdgeInsets.only(bottom: 16),
             child: Text(info.description),
           ),
+        if (!c.playersView)
+          Align(
+            alignment: Alignment.centerLeft,
+            child: Padding(
+              padding: const EdgeInsets.only(bottom: 16),
+              child: OutlinedButton.icon(
+                icon: const Icon(Icons.image_outlined),
+                label: Text(
+                  info.cover == null
+                      ? 'Choose cover image…'
+                      : 'Change cover image…',
+                ),
+                onPressed: () => unawaited(c.chooseCover()),
+              ),
+            ),
+          ),
         _Panel(
           title: 'In this campaign',
           children: [
@@ -129,7 +144,7 @@ class OverviewPage extends StatelessWidget {
     leading: Icon(typeIcon(campaign.repo.pack.type(entry.ref.type)?.icon)),
     title: Text(entry.name),
     subtitle: Text(entry.summary, maxLines: 1, overflow: TextOverflow.ellipsis),
-    onTap: () => unawaited(showQuickLook(context, campaign, entry.ref)),
+    onTap: () => unawaited(campaign.openEntry(entry.ref)),
   );
 }
 

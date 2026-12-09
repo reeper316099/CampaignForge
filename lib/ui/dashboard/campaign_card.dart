@@ -5,7 +5,9 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../data/campaign_files.dart';
 import '../../data/campaign_library.dart';
+import '../common/campaign_image.dart';
 import '../common/dialogs.dart';
 import '../common/forge_card.dart';
 import '../common/relative_time.dart';
@@ -79,6 +81,7 @@ class CampaignCardView extends StatelessWidget {
         children: [
           Container(
             height: 64,
+            clipBehavior: Clip.antiAlias,
             decoration: BoxDecoration(
               borderRadius: BorderRadius.vertical(
                 top: Radius.circular(t.radius),
@@ -87,42 +90,66 @@ class CampaignCardView extends StatelessWidget {
                 colors: [tint(t.secondary), tint(t.primary)],
               ),
             ),
-            padding: const EdgeInsets.only(left: 16, right: 4),
-            child: Row(
+            child: Stack(
+              fit: StackFit.expand,
               children: [
-                Icon(
-                  broken ? Icons.link_off : Icons.auto_stories,
-                  color: t.text,
-                ),
-                const Spacer(),
-                PopupMenuButton<_CardAction>(
-                  tooltip: 'Actions for ${card.title}',
-                  onSelected: (action) => unawaited(_act(context, action)),
-                  itemBuilder: (context) => [
-                    if (!broken) ...const [
-                      PopupMenuItem(
-                        value: _CardAction.open,
-                        child: Text('Open'),
+                if (info?.cover case final cover? when !broken)
+                  CampaignImage(
+                    files: CampaignFiles(card.path),
+                    path: cover,
+                    label: 'Cover of ${card.title}',
+                  ),
+                Padding(
+                  padding: const EdgeInsets.only(left: 12, right: 4),
+                  child: Row(
+                    children: [
+                      // A backing keeps the icons readable over any picture.
+                      CircleAvatar(
+                        radius: 16,
+                        backgroundColor: t.surface,
+                        child: Icon(
+                          broken ? Icons.link_off : Icons.auto_stories,
+                          color: t.text,
+                          size: 18,
+                        ),
                       ),
-                      PopupMenuItem(
-                        value: _CardAction.show,
-                        child: Text('Show in folder'),
-                      ),
-                      PopupMenuItem(
-                        value: _CardAction.duplicate,
-                        child: Text('Duplicate'),
+                      const Spacer(),
+                      Material(
+                        color: t.surface,
+                        shape: const CircleBorder(),
+                        child: PopupMenuButton<_CardAction>(
+                          tooltip: 'Actions for ${card.title}',
+                          onSelected: (action) =>
+                              unawaited(_act(context, action)),
+                          itemBuilder: (context) => [
+                            if (!broken) ...const [
+                              PopupMenuItem(
+                                value: _CardAction.open,
+                                child: Text('Open'),
+                              ),
+                              PopupMenuItem(
+                                value: _CardAction.show,
+                                child: Text('Show in folder'),
+                              ),
+                              PopupMenuItem(
+                                value: _CardAction.duplicate,
+                                child: Text('Duplicate'),
+                              ),
+                            ],
+                            const PopupMenuItem(
+                              value: _CardAction.remove,
+                              child: Text('Remove from dashboard'),
+                            ),
+                            if (!broken)
+                              const PopupMenuItem(
+                                value: _CardAction.delete,
+                                child: Text('Delete files…'),
+                              ),
+                          ],
+                        ),
                       ),
                     ],
-                    const PopupMenuItem(
-                      value: _CardAction.remove,
-                      child: Text('Remove from dashboard'),
-                    ),
-                    if (!broken)
-                      const PopupMenuItem(
-                        value: _CardAction.delete,
-                        child: Text('Delete files…'),
-                      ),
-                  ],
+                  ),
                 ),
               ],
             ),

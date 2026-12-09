@@ -7,6 +7,7 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:campaign_forge/data/app_settings.dart';
+import 'package:campaign_forge/domain/format/entity_ref.dart';
 import 'package:campaign_forge/ui/campaign/campaign_controller.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -64,6 +65,22 @@ void main() {
       await expectLater(
         find.byType(MaterialApp),
         matchesGoldenFile('goldens/entity_cards_${theme.name}.png'),
+      );
+    }, skip: !Platform.isMacOS);
+
+    testWidgets('stat block ${theme.name}', (tester) async {
+      final h = await Harness.create(tester, theme: theme);
+      h.addCreatureCampaign();
+      await h.pump(tester);
+      await tester.tap(find.text('Five'));
+      await settle(tester, until: () => h.app.campaign != null);
+      // Not awaited: its work only moves while `settle` runs.
+      // ignore: unawaited_futures
+      h.app.campaign!.openEntry(const EntityRef('creature', 'tide-hound'));
+      await settle(tester);
+      await expectLater(
+        find.byType(MaterialApp),
+        matchesGoldenFile('goldens/stat_block_${theme.name}.png'),
       );
     }, skip: !Platform.isMacOS);
   }

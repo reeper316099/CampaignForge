@@ -4,6 +4,7 @@ library;
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:campaign_forge/data/app_settings.dart';
 import 'package:campaign_forge/data/campaign_library.dart';
@@ -27,6 +28,24 @@ final DateTime testNow = DateTime.utc(2026, 12, 1, 12);
 class FakePlatform extends PlatformServices {
   /// The next folder "chosen"; null means the user cancels.
   String? folder;
+
+  /// Picture files "chosen" next.
+  List<String> images = [];
+
+  /// Picture on the "clipboard".
+  Uint8List? clipboard;
+
+  /// Links opened.
+  final opened = <Uri>[];
+
+  @override
+  Future<List<String>> pickImages() async => images;
+
+  @override
+  Future<Uint8List?> clipboardImage() async => clipboard;
+
+  @override
+  Future<void> openLink(Uri link) async => opened.add(link);
 
   /// Folders asked to be shown.
   final shown = <String>[];
@@ -107,6 +126,29 @@ class Harness {
       samplePath,
     );
     list(samplePath);
+  }
+
+  /// Lists a D&D campaign titled "Five" holding one original creature, and
+  /// returns the creature's file.
+  File addCreatureCampaign() {
+    final path = p.join(root.path, 'campaigns', 'five-e');
+    final creature =
+        File(p.join(path, 'entities', 'creatures', 'tide-hound.md'))
+          ..parent.createSync(recursive: true)
+          ..writeAsStringSync(
+            '---\nforge: 1\ntype: "creature"\nid: "tide-hound"\n'
+            'name: "Tide Hound"\nsize: "Medium"\nac: 12\n'
+            'abilities: {str: 13, dex: 12, con: 11, int: 3, wis: 10, cha: 6}\n'
+            'actions: [{name: "Bite", text: "It bites."}]\n'
+            '---\nIt smells of rope.\n',
+          );
+    File(p.join(path, 'campaign.yaml')).writeAsStringSync(
+      'forge: 1\nid: "0f0c1d2e-8a4b-4c7d-9e1f-2a3b4c5d6e7f"\n'
+      'title: "Five"\npack: "dnd5e-srd"\npack_version: 1\n'
+      'created: "2026-11-02T18:00:00.000Z"\n',
+    );
+    list(path);
+    return creature;
   }
 
   /// Adds a folder to the campaign list by writing the file directly.

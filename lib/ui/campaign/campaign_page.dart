@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../common/banners.dart';
 import '../common/forge_header.dart';
+import '../entity/entity_page.dart';
 import '../entity/type_icons.dart';
 import '../theme/tokens.dart';
 import 'campaign_controller.dart';
@@ -125,11 +126,18 @@ class CampaignPage extends StatelessWidget {
                 children: [
                   _Rail(campaign: c),
                   Expanded(
-                    child: switch (c.section) {
-                      OverviewSection() => OverviewPage(campaign: c),
-                      TrashSection() => TrashPage(campaign: c),
-                      TypeSection() || ReviewSection() || StubsSection() =>
-                        EntityListPage(campaign: c, searchFocus: searchFocus),
+                    child: switch (c.draft) {
+                      final draft? => EntityPage(
+                        key: ValueKey(draft),
+                        campaign: c,
+                        draft: draft,
+                      ),
+                      null => switch (c.section) {
+                        OverviewSection() => OverviewPage(campaign: c),
+                        TrashSection() => TrashPage(campaign: c),
+                        TypeSection() || ReviewSection() || StubsSection() =>
+                          EntityListPage(campaign: c, searchFocus: searchFocus),
+                      },
                     },
                   ),
                 ],
@@ -163,7 +171,11 @@ class _Rail extends StatelessWidget {
       dense: true,
       contentPadding: EdgeInsets.only(left: indent ? 28 : 12, right: 12),
       horizontalTitleGap: 10,
-      selected: c.section == section,
+      // While an entry is open, its type is where you are.
+      selected: switch (c.draft) {
+        final draft? => section == TypeSection(draft.ref.type),
+        null => c.section == section,
+      },
       selectedTileColor: t.surface2,
       leading: Icon(icon, size: 20),
       title: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis),

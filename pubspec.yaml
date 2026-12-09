@@ -9,15 +9,24 @@ environment:
 
 # Versions are exact on purpose; change them deliberately and commit the lock file.
 dependencies:
+  # Pinned to a commit: the pub.dev release does not compile on this Flutter.
+  appflowy_editor:
+    git:
+      url: https://github.com/AppFlowy-IO/appflowy-editor.git
+      ref: cabdd2819d5796787c2a808e6f2161e21251d8fd
   crypto: 3.0.8
+  desktop_drop: 0.8.4
   file_selector: 1.1.0
   flutter:
     sdk: flutter
+  image: 4.10.2
   markdown: 7.3.1
   material_ui: 1.13.0
   nativeapi: 0.6.3
+  pasteboard: 0.6.2
   path: 1.9.1
   path_provider: 2.1.6
+  url_launcher: 6.3.3
   watcher: 1.2.1
   window_manager: 0.7.2
   yaml: 3.1.4

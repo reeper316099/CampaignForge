@@ -6,11 +6,11 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 
 import '../../domain/campaign/entity_model.dart';
+import '../common/campaign_image.dart';
 import '../common/dialogs.dart';
 import '../common/empty_state.dart';
 import '../common/forge_card.dart';
 import '../entity/badges.dart';
-import '../entity/quick_look.dart';
 import '../entity/type_icons.dart';
 import '../theme/tokens.dart';
 import 'campaign_controller.dart';
@@ -194,10 +194,34 @@ class EntityCard extends StatelessWidget {
         ProvenanceBadge(c.repo.originOf(entry.ref)),
       ],
     ];
-    final icon = Icon(
+    final typeMark = Icon(
       typeIcon(c.repo.pack.type(entry.ref.type)?.icon),
       color: t.primary,
     );
+    final picture = entry.portrait;
+    final Widget plain = picture == null
+        ? typeMark
+        : ClipRRect(
+            borderRadius: BorderRadius.circular(8),
+            child: SizedBox.square(
+              dimension: 40,
+              child: CampaignImage(
+                files: c.repo.files,
+                path: picture,
+                label: 'Picture of ${entry.name}',
+              ),
+            ),
+          );
+    final icon = c.pins.contains(entry.ref) && !c.playersView
+        ? Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(Icons.push_pin, size: 14, semanticLabel: 'Pinned'),
+              const SizedBox(width: 4),
+              plain,
+            ],
+          )
+        : plain;
     // Players view is read only, so there is nothing to tick.
     final tick = c.playersView
         ? const SizedBox.shrink()
@@ -209,7 +233,7 @@ class EntityCard extends StatelessWidget {
     return ForgeCard(
       label: 'Open ${entry.name}',
       selected: selected,
-      onTap: () => unawaited(showQuickLook(context, c, entry.ref)),
+      onTap: () => unawaited(c.openEntry(entry.ref)),
       child: Padding(
         padding: const EdgeInsets.fromLTRB(14, 8, 8, 8),
         child: grid

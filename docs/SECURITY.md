@@ -15,11 +15,31 @@ Everything an AI wrote is treated like a hostile upload.
 | Symbolic links inside a campaign | skipped when reading, refused when writing |
 | Oversized or non-UTF-8 files in a campaign | listed as unreadable, never rewritten |
 | Crash or failure while writing | atomic writes, backup and recovery (`STORAGE.md`) |
+| Fake or hostile images (SVG, disguised files, pixel bombs, huge files) | type read from the first bytes, 20 MB and 40 megapixel caps, decoded off the UI thread |
+| Dropped or picked symbolic links | refused before reading |
+| Links to `file:`, `javascript:` and other schemes | only `http`, `https`, `mailto`; the full address is confirmed first |
+| DM text leaking into the players view | allow-list of what players see; DM blocks dropped, hidden links shown as "(hidden)" |
+| Editing keys pulling DM text out of its box | selections stop at box edges; Backspace and Shift+Tab stay inside |
+
+## Images
+
+Only PNG, JPEG, WebP and GIF. Originals are stored byte for byte, so **EXIF data
+(camera, time, possibly location) stays in them**. Thumbnails are re-encoded and
+carry no metadata. Remember this before sharing a campaign folder.
+
+## The editor package
+
+`appflowy_editor` contains code that can use the network or open links. What the
+app does about it:
+
+- Its image block (`Image.network`) is replaced by one that reads local files only.
+- Its link opener is replaced by the confirmation dialog, and its "open link"
+  keyboard commands are removed.
+- Its HTML-to-PDF exporter imports `package:http`; the app never calls it.
 
 ## Not built yet
 
-Zip and folder import intake, image checks and the external-link confirmation
-arrive with the import and image features.
+Zip and folder import intake arrives with the import feature.
 
 The symbolic link tests do not run on Windows, because creating links there needs
 extra rights.

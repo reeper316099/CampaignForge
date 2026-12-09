@@ -46,7 +46,12 @@ class _CampaignForgeAppState extends State<CampaignForgeApp> {
       // Catch up on files changed while the window was in the background.
       onResume: () =>
           unawaited(_app.campaign?.rescan() ?? _app.refreshDashboard()),
+      // Save as soon as the window loses focus.
+      onInactive: () => unawaited(_app.campaign?.draft?.flush()),
       onExitRequested: () async {
+        if (!(await _app.campaign?.leaveEntry() ?? true)) {
+          return AppExitResponse.cancel;
+        }
         await _app.rememberOpenCampaign();
         return AppExitResponse.exit;
       },

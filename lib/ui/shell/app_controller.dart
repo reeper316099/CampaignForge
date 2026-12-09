@@ -9,6 +9,7 @@ import 'package:flutter/foundation.dart';
 
 import '../../data/campaign_actions.dart';
 import '../../data/campaign_files.dart';
+import '../../data/campaign_images.dart';
 import '../../data/campaign_library.dart';
 import '../../data/campaign_repo.dart';
 import '../../data/network_block.dart';
@@ -145,12 +146,16 @@ class AppController extends ChangeNotifier {
   }
 
   /// Opens a campaign, loading its contents only now.
-  Future<void> open(String path, String title) async {
+  Future<void> open(
+    String path,
+    String title, {
+    bool keepMessage = false,
+  }) async {
     if (opening != null) return;
-    await close();
+    if (!await close()) return;
     final cancel = _cancel = CancelToken();
     opening = (title: title, done: 0, total: 0);
-    problem = null;
+    if (!keepMessage) problem = null;
     notifyListeners();
     await _guard('"$title" could not be opened', () async {
       final result = await CampaignRepo.open(
@@ -165,7 +170,11 @@ class AppController extends ChangeNotifier {
       switch (result) {
         case Opened(:final repo):
           await library.remember(repo, opened: true);
-          final controller = CampaignController(repo, now: now);
+          final controller = CampaignController(
+            repo,
+            now: now,
+            platform: platform,
+          );
           campaign = controller;
           if (watchFiles) await controller.startWatching();
         case OpenFailed(:final issues):
@@ -193,16 +202,19 @@ class AppController extends ChangeNotifier {
     );
   }
 
-  /// Returns to the dashboard.
-  Future<void> close() async {
+  /// Returns to the dashboard. False means an open entry could not be saved,
+  /// so the campaign stays open.
+  Future<bool> close() async {
     final current = campaign;
-    if (current == null) return;
+    if (current == null) return true;
+    if (!await current.leaveEntry()) return false;
     await rememberOpenCampaign();
     campaign = null;
     notifyListeners();
     await current.repo.close();
     current.dispose();
     await refreshDashboard();
+    return true;
   }
 
   /// Creates a campaign and opens it.
@@ -211,6 +223,7 @@ class AppController extends ChangeNotifier {
     required String title,
     required String description,
     required String parent,
+    String? cover,
   }) async {
     String? path;
     await _guard('The campaign could not be created', () async {
@@ -221,11 +234,34 @@ class AppController extends ChangeNotifier {
         description: description,
       );
       path = repo.files.root;
+      if (cover != null) await _addCover(repo, cover);
       await library.add(repo.files.root);
       await repo.close();
     });
     await refreshDashboard();
-    if (path case final created?) await open(created, title);
+    if (path case final created?) {
+      await open(created, title, keepMessage: true);
+    }
+  }
+
+  /// A bad cover is reported but does not stop the campaign being created.
+  Future<void> _addCover(CampaignRepo repo, String source) async {
+    final read = await readSourceImage(source);
+    final bytes = read.bytes;
+    final result = bytes == null
+        ? ImageRefused(read.problem ?? 'it could not be read')
+        : await importImage(
+            repo.files,
+            bytes: bytes,
+            folder: 'covers',
+            name: 'cover',
+          );
+    switch (result) {
+      case ImageAdded(:final path):
+        await repo.saveInfo(repo.info.copyWith(cover: path));
+      case ImageRefused(:final reason):
+        problem = 'The cover was not added: $reason';
+    }
   }
 
   /// Lists a folder the user picked, if it is a campaign, then opens it.

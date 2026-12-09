@@ -6,14 +6,18 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
+import 'package:path/path.dart' as p;
 
 import '../../data/campaign_files.dart';
+import '../../data/campaign_images.dart';
 import '../../data/campaign_repo.dart';
 import '../../domain/campaign/campaign_model.dart';
 import '../../domain/campaign/entity_model.dart';
 import '../../domain/campaign/listing.dart';
 import '../../domain/campaign/provenance.dart';
 import '../../domain/format/entity_ref.dart';
+import '../entity/entity_draft.dart';
+import '../shell/platform_services.dart';
 
 /// Where the user is. `sealed`, so every screen switch handles all of them.
 sealed class Section {
@@ -62,8 +66,12 @@ final class TrashSection extends Section {
 /// One open campaign's screen state.
 class CampaignController extends ChangeNotifier {
   /// Wraps an open repository.
-  CampaignController(this.repo, {DateTime Function()? now})
-    : now = now ?? DateTime.now {
+  CampaignController(
+    this.repo, {
+    DateTime Function()? now,
+    this.platform = const PlatformServices(),
+  }) : now = now ?? DateTime.now {
+    pins = repo.pins;
     _changes = repo.changes.listen((_) => _onChange());
   }
 
@@ -73,7 +81,16 @@ class CampaignController extends ChangeNotifier {
   /// Clock for relative dates.
   final DateTime Function() now;
 
+  /// Pickers, clipboard and links.
+  final PlatformServices platform;
+
   late final StreamSubscription<void> _changes;
+
+  /// The open entry; null while a list or summary is showing.
+  EntityDraft? draft;
+
+  /// Entries shown first in lists.
+  Set<EntityRef> pins = {};
 
   /// Current place.
   Section section = const OverviewSection();
@@ -106,22 +123,83 @@ class CampaignController extends ChangeNotifier {
   }
 
   void _onChange() {
+    pins = repo.pins;
     // Drop ticks for entries that no longer exist.
     selected = selected.where((ref) => repo.index[ref] != null).toSet();
     notifyListeners();
   }
 
-  /// Moves to [next], clearing filters and ticks.
+  /// Moves to [next], clearing filters and ticks. An open entry is saved
+  /// first; if it can't be, the user stays on it.
   void go(Section next) {
+    if (draft != null) {
+      unawaited(
+        leaveEntry().then((left) {
+          if (left) go(next);
+        }),
+      );
+      return;
+    }
     section = next;
     filter = const ListFilter();
     selected = {};
     notifyListeners();
   }
 
+  /// Opens [ref] for reading and editing, saving any entry already open.
+  Future<void> openEntry(EntityRef ref) async {
+    if (draft?.ref == ref) return;
+    final entry = repo.index[ref];
+    if (entry == null || (playersView && !entry.playersCanSee)) return;
+    if (!await leaveEntry()) return;
+    draft = EntityDraft(repo, ref);
+    selected = {};
+    notifyListeners();
+  }
+
+  /// Saves and closes the open entry. False means it could not be saved and
+  /// is still open.
+  Future<bool> leaveEntry() async {
+    final current = draft;
+    if (current == null) return true;
+    _running++;
+    final bool saved;
+    try {
+      // A deleted file has nothing left to save into.
+      saved = current.missing || await current.flush();
+    } finally {
+      _running--;
+    }
+    if (!saved) {
+      notifyListeners();
+      return false;
+    }
+    if (identical(draft, current)) {
+      draft = null;
+      notifyListeners();
+      current.dispose();
+    }
+    return true;
+  }
+
+  /// Closes the open entry, dropping changes that could not be saved.
+  void discardEntry() {
+    final current = draft;
+    draft = null;
+    notifyListeners();
+    current?.dispose();
+  }
+
   /// Turns players view on or off.
   void togglePlayersView() {
+    unawaited(draft?.flush());
     playersView = !playersView;
+    final open = draft;
+    if (playersView &&
+        open != null &&
+        !(repo.index[open.ref]?.playersCanSee ?? false)) {
+      unawaited(leaveEntry());
+    }
     // These screens are about preparation, which players must not see.
     final hidden = switch (section) {
       ReviewSection() || StubsSection() || TrashSection() => true,
@@ -181,8 +259,18 @@ class CampaignController extends ChangeNotifier {
     playersView: playersView,
   );
 
-  /// What the current section lists.
-  List<EntityEntry> get entries => switch (section) {
+  /// What the current section lists, pinned entries first.
+  List<EntityEntry> get entries {
+    final all = _sectionEntries;
+    return playersView
+        ? all
+        : [
+            ...all.where((e) => pins.contains(e.ref)),
+            ...all.where((e) => !pins.contains(e.ref)),
+          ];
+  }
+
+  List<EntityEntry> get _sectionEntries => switch (section) {
     TypeSection(:final type) => _list(type: type),
     ReviewSection() => _list().where(_isDraft).toList(),
     StubsSection() => _list().where((e) => e.isStub).toList(),
@@ -212,8 +300,14 @@ class CampaignController extends ChangeNotifier {
 
   int _running = 0;
 
-  /// True while an action is still working.
-  bool get busy => _running > 0;
+  /// True while an action is still working, including a pending autosave.
+  bool get busy {
+    final d = draft;
+    return _running > 0 ||
+        (d != null &&
+            (d.busy ||
+                (d.dirty && d.conflict == null && d.state != SaveState.error)));
+  }
 
   /// Runs an action, turning failures into a visible message.
   Future<bool> _guard(String what, Future<void> Function() action) async {
@@ -234,10 +328,105 @@ class CampaignController extends ChangeNotifier {
     return false;
   }
 
+  /// Shows a message to the user.
+  void report(String message) {
+    problem = message;
+    notifyListeners();
+  }
+
   /// Hides the current message.
   void dismissProblem() {
     problem = null;
     notifyListeners();
+  }
+
+  /// Pins or unpins an entry.
+  Future<void> setPinned(EntityRef ref, {required bool pinned}) async {
+    await _guard('Pinning failed', () => repo.setPinned(ref, pinned: pinned));
+  }
+
+  /// Makes the placeholder for a missing link.
+  Future<void> createStub(EntityRef ref) async {
+    await _guard('The stub could not be created', () async {
+      if (!await repo.createStub(ref)) {
+        problem = 'No stub was made: "$ref" is not a free, valid entry.';
+        notifyListeners();
+      }
+    });
+  }
+
+  /// Checks and stores a picture; returns its path, or null with a message.
+  Future<String?> addImage(
+    Uint8List bytes, {
+    required String folder,
+    required String name,
+  }) async {
+    String? path;
+    await _guard('The image was not added', () async {
+      switch (await importImage(
+        repo.files,
+        bytes: bytes,
+        folder: folder,
+        name: name,
+      )) {
+        case ImageAdded(path: final added):
+          path = added;
+        case ImageRefused(:final reason):
+          problem = 'The image was not added: $reason';
+          notifyListeners();
+      }
+    });
+    return path;
+  }
+
+  /// [addImage] for a file on disk.
+  Future<String?> addImageFile(String source, {required String folder}) async {
+    final read = await readSourceImage(source);
+    final bytes = read.bytes;
+    if (bytes == null) {
+      problem = 'The image was not added: ${read.problem}';
+      notifyListeners();
+      return null;
+    }
+    return addImage(
+      bytes,
+      folder: folder,
+      name: p.basenameWithoutExtension(source),
+    );
+  }
+
+  /// Lets the user choose a picture for the campaign card.
+  Future<void> chooseCover() async {
+    final picked = await platform.pickImages();
+    if (picked.isEmpty) return;
+    final path = await addImageFile(picked.first, folder: 'covers');
+    if (path != null) await saveInfo(repo.info.copyWith(cover: path));
+  }
+
+  /// Changes an entry's id and follows it.
+  Future<void> renameEntry(EntityRef ref, String newSlug) async {
+    if (!await leaveEntry()) return;
+    await _guard('The id was not changed', () async {
+      switch (await repo.rename(ref, newSlug)) {
+        case Renamed(ref: final next, :final unreadable):
+          if (unreadable.isNotEmpty) {
+            problem =
+                'These files could not be read and may still use the old id: '
+                '${unreadable.join(', ')}';
+          }
+          await openEntry(next);
+        case RenameRefused(:final reason):
+          problem = 'The id was not changed: $reason';
+          await openEntry(ref);
+      }
+      notifyListeners();
+    });
+  }
+
+  /// Closes the open entry and moves it to the trash.
+  Future<void> trashEntry(EntityRef ref) async {
+    if (!await leaveEntry()) return;
+    await _guard('Moving to trash failed', () => repo.moveToTrash([ref]));
   }
 
   /// Creates an entry and shows its list.
@@ -331,6 +520,7 @@ class CampaignController extends ChangeNotifier {
 
   @override
   void dispose() {
+    draft?.dispose();
     unawaited(_changes.cancel());
     super.dispose();
   }

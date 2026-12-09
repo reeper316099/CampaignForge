@@ -73,6 +73,20 @@ The app watches the folder. If the system cannot watch it, a rescan does the sam
 job. Watching is tested on macOS, Windows and Linux in CI, on local disks only;
 network drives and cloud sync folders are untested.
 
+## Pictures and pins
+
+- Pictures live in `assets/<folder>/`. Adding one never overwrites a file.
+  Removing it from an entry leaves the file in place.
+- `.forge/thumbs/` holds small copies. Safe to delete; they are made again.
+- `.forge/pins.json` lists pinned entries. It is not part of any entry file.
+
+## The editor
+
+Autosave runs 800 ms after the last change, and when you leave the entry, switch
+windows or quit. If the file changed on disk meanwhile, nothing is written until
+you choose. A body using Markdown the app cannot write back is read only; its
+fields can still be edited, and the body is kept byte for byte.
+
 ## Speed
 
 2,000 generated entries of about 700 bytes each, on an 8-core Apple Silicon Mac,

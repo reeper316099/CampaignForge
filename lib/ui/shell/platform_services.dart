@@ -3,10 +3,13 @@
 library;
 
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:file_selector/file_selector.dart';
+import 'package:pasteboard/pasteboard.dart';
+import 'package:url_launcher/url_launcher.dart';
 
-/// Folder picking and revealing.
+/// Pickers, the clipboard and opening things outside the app.
 class PlatformServices {
   /// Creates the real implementation.
   const PlatformServices();
@@ -17,6 +20,29 @@ class PlatformServices {
         initialDirectory: startIn,
         confirmButtonText: confirmLabel,
       );
+
+  /// Asks the user for picture files; empty if they cancel.
+  Future<List<String>> pickImages() async => [
+    for (final file in await openFiles(
+      acceptedTypeGroups: const [
+        XTypeGroup(
+          label: 'Images',
+          extensions: ['png', 'jpg', 'jpeg', 'gif', 'webp'],
+          uniformTypeIdentifiers: ['public.image'],
+        ),
+      ],
+    ))
+      file.path,
+  ];
+
+  /// The picture on the clipboard, if there is one.
+  Future<Uint8List?> clipboardImage() => Pasteboard.image;
+
+  /// Opens a web or mail link in the system's own program. Callers must have
+  /// shown the user the address first.
+  Future<void> openLink(Uri link) async {
+    await launchUrl(link, mode: LaunchMode.externalApplication);
+  }
 
   /// Opens [folder] in the system file manager.
   Future<void> showFolder(String folder) async {

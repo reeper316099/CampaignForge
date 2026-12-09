@@ -3,6 +3,7 @@ library;
 
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:path/path.dart' as p;
 
@@ -80,6 +81,23 @@ class CampaignFiles {
       throw RefusedFile(relative, 'is not valid UTF-8');
     }
   }
+
+  /// The bytes at [relative], or null if there is no file.
+  Uint8List? readBytes(String relative, {required int limit}) {
+    final target = file(relative);
+    if (!target.existsSync()) return null;
+    if (target.lengthSync() > limit) {
+      throw RefusedFile(
+        relative,
+        'is larger than ${limit ~/ (1024 * 1024)} MB',
+      );
+    }
+    return target.readAsBytesSync();
+  }
+
+  /// Atomically writes binary content.
+  Future<void> writeBytes(String relative, List<int> bytes) =>
+      atomicWriteBytes(file(relative), bytes);
 
   /// Atomically writes [content].
   Future<void> write(

@@ -4,6 +4,7 @@ library;
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
+import 'package:path/path.dart' as p;
 
 import '../shell/app_controller.dart';
 
@@ -31,6 +32,12 @@ class _DialogState extends State<_Dialog> {
   late String _pack = widget.app.usablePacks.first.id;
   late String _folder = widget.app.campaignsFolder;
   String? _error;
+  String? _cover;
+
+  Future<void> _chooseCover() async {
+    final picked = await widget.app.platform.pickImages();
+    if (picked.isNotEmpty && mounted) setState(() => _cover = picked.first);
+  }
 
   @override
   void dispose() {
@@ -60,6 +67,7 @@ class _DialogState extends State<_Dialog> {
         title: title,
         description: _description.text.trim(),
         parent: _folder,
+        cover: _cover,
       ),
     );
   }
@@ -103,6 +111,23 @@ class _DialogState extends State<_Dialog> {
               maxLines: 2,
             ),
             const SizedBox(height: 12),
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    _cover == null
+                        ? 'No cover image'
+                        : 'Cover: ${p.basename(_cover ?? '')}',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+                TextButton(
+                  onPressed: () => unawaited(_chooseCover()),
+                  child: const Text('Choose cover…'),
+                ),
+              ],
+            ),
             Row(
               children: [
                 Expanded(
