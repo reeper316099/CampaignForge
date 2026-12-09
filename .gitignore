@@ -14,3 +14,4 @@ build/
 
 # Written by failed golden tests
 test/ui/failures/
+dist/

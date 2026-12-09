@@ -52,7 +52,16 @@ jobs:
       - run: bash tool/ci/install_flutter.sh
         shell: bash
       - run: flutter pub get --enforce-lockfile
-      - run: flutter test
+      - name: Tests
+        shell: bash
+        # On Linux the tests (including the whole-loop integration test) run
+        # under a virtual display, as the app itself would.
+        run: |
+          if [ "${{ matrix.target }}" = linux ]; then
+            xvfb-run -a flutter test
+          else
+            flutter test
+          fi
       - run: flutter build ${{ matrix.target }} --release
       - name: Launch check under a virtual display (Linux)
         if: matrix.target == 'linux'

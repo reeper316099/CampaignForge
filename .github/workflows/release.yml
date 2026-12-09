@@ -1,0 +1,137 @@
+name: Release
+
+# A tag such as v0.1.0 builds installers on all three systems and publishes
+# them. "Run workflow" (workflow_dispatch) does the same builds and keeps the
+# files as downloadable artifacts, but publishes nothing: use it to rehearse.
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+# Nothing may write by default; only the publish job below asks for more.
+permissions:
+  contents: read
+
+jobs:
+  package:
+    name: Package (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            target: linux
+          - os: windows-2025
+            target: windows
+          - os: macos-15
+            target: macos
+    runs-on: ${{ matrix.os }}
+    steps:
+      # actions/checkout v7.0.1, pinned by commit.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - name: The tag must match the version in pubspec.yaml
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: bash
+        run: |
+          version="$(bash tool/package/version.sh)"
+          test "$GITHUB_REF_NAME" = "v$version" || { echo "tag $GITHUB_REF_NAME but pubspec says $version"; exit 1; }
+      - name: Install Linux build packages
+        if: matrix.target == 'linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang cmake ninja-build pkg-config libgtk-3-dev libx11-dev libxi-dev liblzma-dev xvfb
+      - run: bash tool/ci/install_flutter.sh
+        shell: bash
+      - run: flutter pub get --enforce-lockfile
+      - run: flutter test
+      - run: flutter build ${{ matrix.target }} --release
+
+      - name: Launch check under a virtual display (Linux)
+        if: matrix.target == 'linux'
+        run: |
+          code=0
+          xvfb-run -a timeout 15 build/linux/x64/release/bundle/campaign_forge || code=$?
+          test "$code" -eq 124
+      - name: Package (Linux)
+        if: matrix.target == 'linux'
+        run: bash tool/package/package_linux.sh
+      - name: Install check (Linux)
+        if: matrix.target == 'linux'
+        # Installs the .deb for real, then starts the installed program.
+        run: |
+          sudo apt-get install -y ./dist/campaign-forge_*_amd64.deb
+          code=0
+          xvfb-run -a timeout 15 /usr/bin/campaign-forge || code=$?
+          test "$code" -eq 124
+
+      - name: Package (macOS)
+        if: matrix.target == 'macos'
+        run: bash tool/package/package_macos.sh
+      - name: Install check (macOS)
+        if: matrix.target == 'macos'
+        # Opens the disk image, starts the app from inside it, then closes it.
+        run: |
+          mount_point="$(mktemp -d)"
+          hdiutil attach dist/CampaignForge-*-macos.dmg -mountpoint "$mount_point" -nobrowse -quiet
+          "$mount_point/Campaign Forge.app/Contents/MacOS/campaign_forge" &
+          pid=$!
+          sleep 15
+          kill -0 "$pid"
+          kill "$pid"
+          hdiutil detach "$mount_point" -quiet
+
+      - name: Package (Windows)
+        if: matrix.target == 'windows'
+        shell: pwsh
+        run: |
+          $version = (bash tool/package/version.sh).Trim()
+          & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" "/DAppVersion=$version" tool\package\campaign_forge.iss
+          if ($LASTEXITCODE -ne 0) { throw "ISCC failed" }
+          Compress-Archive -Path build\windows\x64\runner\Release\* -DestinationPath "dist\CampaignForge-$version-windows-x64-portable.zip"
+      - name: Install check (Windows)
+        if: matrix.target == 'windows'
+        shell: pwsh
+        # Runs the installer silently, then starts the installed program.
+        run: |
+          $setup = Get-ChildItem dist\*-setup.exe | Select-Object -First 1
+          $proc = Start-Process $setup.FullName -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART' -Wait -PassThru
+          if ($proc.ExitCode -ne 0) { throw "installer exit code $($proc.ExitCode)" }
+          $exe = Join-Path $env:LOCALAPPDATA 'Programs\Campaign Forge\campaign_forge.exe'
+          if (-not (Test-Path $exe)) { throw "not installed at $exe" }
+          $app = Start-Process $exe -PassThru
+          Start-Sleep -Seconds 15
+          if ($app.HasExited) { throw "installed app exited with code $($app.ExitCode)" }
+          Stop-Process -Id $app.Id
+
+      # actions/upload-artifact v7.0.2, pinned by commit.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: installers-${{ matrix.target }}
+          path: dist/*
+          if-no-files-found: error
+
+  publish:
+    name: Publish the release
+    needs: package
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-24.04
+    # The only job allowed to write: it creates the release and uploads files.
+    permissions:
+      contents: write
+    steps:
+      # actions/download-artifact v8.0.2, pinned by commit.
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Checksums
+        working-directory: dist
+        run: sha256sum * > SHA256SUMS
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" dist/* \
+            --repo "$GITHUB_REPOSITORY" \
+            --title "Campaign Forge $GITHUB_REF_NAME" \
+            --notes "Unsigned builds. Your computer will warn you the first time: see docs/INSTALL.md for what you will see and how to open the app anyway. Check downloads against SHA256SUMS."
