@@ -18,6 +18,14 @@ assets/<kind>/<file>          images
 Only `.md` files exactly one folder deep under `entities/` are read. Hidden files
 are ignored. Symbolic links are skipped and reported.
 
+## The dashboard list
+
+`campaigns.json` in the app data folder lists your campaign folders. Showing the
+list reads only each campaign's `campaign.yaml`. Entries, images and AI labels
+are loaded only when you open that campaign. Entry counts and the "to review"
+number are therefore the ones from the last time it was open, and can be out of
+date if the files changed since. A campaign never opened here shows none.
+
 ## Writing safely
 
 - **One file:** written to a temporary file, flushed, then renamed over the old
