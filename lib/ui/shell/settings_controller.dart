@@ -14,6 +14,10 @@ class SettingsController extends ChangeNotifier {
   final SettingsStore _store;
   AppSettings _settings;
   String? _problem;
+  int _saving = 0;
+
+  /// True while a change is still being written to disk.
+  bool get saving => _saving > 0;
 
   /// Current settings.
   AppSettings get settings => _settings;
@@ -57,11 +61,14 @@ class SettingsController extends ChangeNotifier {
   Future<void> _apply(AppSettings next) async {
     _settings = next;
     notifyListeners();
+    _saving++;
     try {
       await _store.save(next);
     } on Exception catch (error) {
       _problem = 'Settings could not be saved: $error';
       notifyListeners();
+    } finally {
+      _saving--;
     }
   }
 }
