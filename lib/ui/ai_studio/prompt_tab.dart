@@ -9,6 +9,7 @@ import '../../domain/prompting/context_pack.dart';
 import '../../domain/prompting/prompt_builder.dart';
 import '../campaign/campaign_controller.dart';
 import '../theme/tokens.dart';
+import '../theme/typography.dart';
 import 'pick_entries.dart';
 import 'studio_controller.dart';
 
@@ -307,7 +308,7 @@ class _PromptTabState extends State<PromptTab> {
             child: Row(
               children: [
                 Icon(Icons.warning_amber, color: t.warning, size: 18),
-                const SizedBox(width: 6),
+                const SizedBox(width: 8),
                 Expanded(
                   child: Text(
                     'This is longer than ${s.warnLimit} characters. Some AIs '
@@ -330,13 +331,7 @@ class _PromptTabState extends State<PromptTab> {
               child: SingleChildScrollView(
                 child: SizedBox(
                   width: double.infinity,
-                  child: SelectableText(
-                    s.prompt,
-                    style: const TextStyle(
-                      fontFamily: 'monospace',
-                      fontSize: 12,
-                    ),
-                  ),
+                  child: SelectableText(s.prompt, style: forgeMono),
                 ),
               ),
             ),

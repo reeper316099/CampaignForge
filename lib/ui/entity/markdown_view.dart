@@ -156,7 +156,7 @@ class _MarkdownViewState extends State<MarkdownView> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   SizedBox(
-                    width: 28,
+                    width: 24,
                     child: switch (item.checked) {
                       null => Text(ordered ? '${start + i}.' : '•'),
                       final done => Icon(

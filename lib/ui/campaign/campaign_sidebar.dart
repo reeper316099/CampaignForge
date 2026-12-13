@@ -60,11 +60,11 @@ class CampaignSidebar extends StatelessWidget {
         null => c.section == section,
       };
       return Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 1),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
         child: ListTile(
           dense: true,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-          contentPadding: const EdgeInsets.symmetric(horizontal: 10),
+          contentPadding: const EdgeInsets.symmetric(horizontal: 12),
           horizontalTitleGap: 10,
           selected: on,
           selectedTileColor: t.surface2,
@@ -156,12 +156,12 @@ class _Brand extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.fromLTRB(20, 18, 20, 10),
+    padding: const EdgeInsets.fromLTRB(20, 20, 20, 12),
     child: Row(
       children: [
         DecoratedBox(
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(9),
+            borderRadius: BorderRadius.circular(8),
             gradient: LinearGradient(
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
@@ -169,12 +169,12 @@ class _Brand extends StatelessWidget {
             ),
           ),
           child: SizedBox(
-            width: 30,
-            height: 30,
+            width: 32,
+            height: 32,
             child: Icon(Icons.hardware, size: 18, color: tokens.onFill),
           ),
         ),
-        const SizedBox(width: 10),
+        const SizedBox(width: 12),
         Expanded(
           child: Text(
             'Campaign Forge',
@@ -222,7 +222,7 @@ class _CampaignSwitcher extends StatelessWidget {
                 borderRadius: BorderRadius.circular(12),
                 border: Border.all(color: t.border),
               ),
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
               child: Row(
                 children: [
                   Expanded(
@@ -272,14 +272,11 @@ class _CountPill extends StatelessWidget {
         borderRadius: BorderRadius.circular(99),
       ),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 1),
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
         child: Text(
           '$count',
-          style: TextStyle(
-            color: t.onFill,
-            fontSize: 12,
-            fontWeight: FontWeight.w700,
-          ),
+          style: Theme.of(context).textTheme.labelMedium
+              ?.copyWith(color: t.onFill, fontWeight: FontWeight.w700),
         ),
       ),
     );

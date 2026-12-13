@@ -40,7 +40,12 @@ typedef ContrastPair = ({String name, int fg, int bg, double minimum});
 
 /// Every pair that must pass for a palette (4.5 for text, 3.0 for outlines).
 List<ContrastPair> contrastPairs(Palette p) {
-  final surfaces = {'bg': p.bg, 'surface': p.surface, 'surface2': p.surface2};
+  final surfaces = {
+    'bg': p.bg,
+    'surface': p.surface,
+    'surface2': p.surface2,
+    'surface3': p.surface3,
+  };
   final textColors = {
     'text': p.text,
     'textMuted': p.textMuted,

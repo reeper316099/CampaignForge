@@ -156,7 +156,7 @@ class CampaignCardView extends StatelessWidget {
           ),
           Expanded(
             child: Padding(
-              padding: const EdgeInsets.all(14),
+              padding: const EdgeInsets.all(12),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -175,7 +175,7 @@ class CampaignCardView extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                       style: muted,
                     ),
-                  const SizedBox(height: 6),
+                  const SizedBox(height: 8),
                   Expanded(
                     child: Text(
                       broken
@@ -213,7 +213,7 @@ class CampaignCardView extends StatelessWidget {
                           ),
                       ],
                     ),
-                    const SizedBox(height: 6),
+                    const SizedBox(height: 8),
                     Text(
                       opened == null
                           ? 'Not opened yet'

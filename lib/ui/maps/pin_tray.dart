@@ -134,7 +134,7 @@ class _Waiting extends StatelessWidget {
       label: Text(pin.label, overflow: TextOverflow.ellipsis),
     );
     return Padding(
-      padding: const EdgeInsets.only(top: 6),
+      padding: const EdgeInsets.only(top: 8),
       child: Row(
         children: [
           Expanded(

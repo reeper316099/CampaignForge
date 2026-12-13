@@ -14,6 +14,8 @@ class Palette {
     required this.bg,
     required this.surface,
     required this.surface2,
+    required this.surface3,
+    required this.line,
     required this.text,
     required this.textMuted,
     required this.border,
@@ -36,6 +38,12 @@ class Palette {
 
   /// Nested or hovered surface.
   final int surface2;
+
+  /// Hover and pressed surfaces, the third layer of depth.
+  final int surface3;
+
+  /// Quiet separators (decorative; controls use [border], which reaches 3:1).
+  final int line;
 
   /// Main text.
   final int text;
@@ -76,36 +84,40 @@ class Palette {
 
 /// Dark theme (the default look).
 const Palette darkPalette = Palette(
-  bg: 0x14111A,
-  surface: 0x1D1826,
-  surface2: 0x262033,
-  text: 0xEDE8F5,
-  textMuted: 0xA79FB8,
-  border: 0x74659F,
-  primary: 0xE8743B,
-  secondary: 0x9074FF,
-  accent: 0x2DD4BF,
+  bg: 0x15111A,
+  surface: 0x1E1824,
+  surface2: 0x292130,
+  surface3: 0x352B3F,
+  line: 0x322A3C,
+  text: 0xF1EAF6,
+  textMuted: 0xB6ACC4,
+  border: 0x8274A0,
+  primary: 0xF08A4B,
+  secondary: 0xA892FF,
+  accent: 0x3DDCC8,
   success: 0x4ADE80,
   warning: 0xFBBF24,
   danger: 0xF87171,
   info: 0x60A5FA,
-  onFill: 0x14111A,
+  onFill: 0x1A1014,
   shadow: 0x000000,
 );
 
 /// Light theme.
 const Palette lightPalette = Palette(
-  bg: 0xFAF7F2,
-  surface: 0xFFFFFF,
-  surface2: 0xF1ECE4,
-  text: 0x1F1B2E,
-  textMuted: 0x5E5870,
-  border: 0x9A845F,
-  primary: 0xB24B18,
+  bg: 0xF7F1E8,
+  surface: 0xFFFDF9,
+  surface2: 0xEFE6D8,
+  surface3: 0xE6DACA,
+  line: 0xE7DCCB,
+  text: 0x231C2B,
+  textMuted: 0x5C5368,
+  border: 0x836F4C,
+  primary: 0xA0400C,
   secondary: 0x5B3FE0,
-  accent: 0x0C776E,
-  success: 0x147B3A,
-  warning: 0x995D07,
+  accent: 0x0A6C62,
+  success: 0x126F2E,
+  warning: 0x844F05,
   danger: 0xB91C1C,
   info: 0x1D4ED8,
   onFill: 0xFFFFFF,

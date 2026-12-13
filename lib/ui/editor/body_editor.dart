@@ -377,7 +377,7 @@ class BodyEditorState extends State<BodyEditor> {
   Widget build(BuildContext context) {
     final t = ForgeTokens.of(context);
     final theme = Theme.of(context);
-    final base = theme.textTheme.bodyLarge ?? const TextStyle(fontSize: 16);
+    final base = theme.textTheme.bodyLarge ?? const TextStyle();
     final dropped = {
       af.toggleHighlightCommand,
       af.openLinksCommand,
@@ -534,7 +534,7 @@ class _ImageBuilder extends af.BlockComponentBuilder {
     node: context.node,
     configuration: configuration,
     builder: (buildContext, node) => Padding(
-      padding: const EdgeInsets.symmetric(vertical: 6),
+      padding: const EdgeInsets.symmetric(vertical: 8),
       child: Stack(
         alignment: Alignment.topRight,
         children: [

@@ -53,7 +53,7 @@ class PinMarker extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Container(
-              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
               constraints: const BoxConstraints(maxWidth: 160),
               decoration: BoxDecoration(
                 color: t.surface,

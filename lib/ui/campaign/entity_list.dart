@@ -235,7 +235,7 @@ class EntityCard extends StatelessWidget {
       selected: selected,
       onTap: () => unawaited(c.openEntry(entry.ref)),
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(14, 8, 8, 8),
+        padding: const EdgeInsets.fromLTRB(12, 8, 8, 8),
         child: grid
             ? Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -260,7 +260,7 @@ class EntityCard extends StatelessWidget {
                   Expanded(flex: 3, child: summary),
                   for (final badge in badges)
                     Padding(
-                      padding: const EdgeInsets.only(left: 6),
+                      padding: const EdgeInsets.only(left: 8),
                       child: badge,
                     ),
                   tick,

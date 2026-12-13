@@ -28,6 +28,7 @@ jobs:
       - run: dart run tool/check_fixture_ip.dart
       - run: dart run tool/check_no_network.dart
       - run: dart run tool/check_contrast.dart
+      - run: dart run tool/check_design.dart
 
   build:
     name: Test and build (${{ matrix.os }})

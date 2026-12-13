@@ -85,7 +85,7 @@ class CampaignTopBar extends StatelessWidget {
                     for (var i = 0; i < crumbs.length; i++) ...[
                       if (i > 0)
                         Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 6),
+                          padding: const EdgeInsets.symmetric(horizontal: 8),
                           child: Icon(
                             Icons.chevron_right,
                             size: 16,
@@ -106,7 +106,7 @@ class CampaignTopBar extends StatelessWidget {
                                 ),
                               )
                             : InkWell(
-                                borderRadius: BorderRadius.circular(6),
+                                borderRadius: BorderRadius.circular(8),
                                 onTap: crumbs[i].onTap,
                                 child: Text(
                                   crumbs[i].label,
@@ -132,7 +132,7 @@ class CampaignTopBar extends StatelessWidget {
                     child: Container(
                       width: 280,
                       padding: const EdgeInsets.symmetric(
-                        horizontal: 14,
+                        horizontal: 12,
                         vertical: 8,
                       ),
                       decoration: BoxDecoration(
@@ -143,7 +143,7 @@ class CampaignTopBar extends StatelessWidget {
                       child: Row(
                         children: [
                           Icon(Icons.search, size: 18, color: t.textMuted),
-                          const SizedBox(width: 10),
+                          const SizedBox(width: 12),
                           Expanded(
                             child: Text(
                               'Search…',

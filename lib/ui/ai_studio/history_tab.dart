@@ -38,7 +38,7 @@ class HistoryTab extends StatelessWidget {
       children: [
         for (final r in history)
           Container(
-            margin: const EdgeInsets.only(bottom: 10),
+            margin: const EdgeInsets.only(bottom: 12),
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
               color: t.surface,
@@ -57,11 +57,11 @@ class HistoryTab extends StatelessWidget {
                   '${r.undoneAt == null ? '' : ' · undone'}',
                 ),
                 if (r.notes.trim().isNotEmpty) ...[
-                  const SizedBox(height: 6),
+                  const SizedBox(height: 8),
                   const Text('AI notes'),
                   SelectableText(r.notes),
                 ],
-                const SizedBox(height: 6),
+                const SizedBox(height: 8),
                 if (r.undoneAt == null)
                   OutlinedButton.icon(
                     icon: const Icon(Icons.undo),

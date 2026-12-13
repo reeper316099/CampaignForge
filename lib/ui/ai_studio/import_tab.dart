@@ -18,6 +18,7 @@ import '../entity/markdown_view.dart';
 import '../entity/stat_view.dart';
 import '../entity/view_context.dart';
 import '../theme/tokens.dart';
+import '../theme/typography.dart';
 import 'studio_controller.dart';
 
 /// The whole tab; shows whichever step the import is on.
@@ -73,7 +74,7 @@ class _ImportTabState extends State<ImportTab> {
             hintText: '=====FORGE FILE: entities/npcs/example.md=====\n…',
             alignLabelWithHint: true,
           ),
-          style: const TextStyle(fontFamily: 'monospace', fontSize: 12),
+          style: forgeMono,
         ),
         const SizedBox(height: 8),
         Wrap(
@@ -398,7 +399,7 @@ class _Section extends StatelessWidget {
           Row(
             children: [
               Icon(icon, size: 18),
-              const SizedBox(width: 6),
+              const SizedBox(width: 8),
               Expanded(
                 child: Semantics(
                   header: true,
@@ -410,7 +411,7 @@ class _Section extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: 8),
           Material(type: MaterialType.transparency, child: child),
         ],
       ),
@@ -446,7 +447,7 @@ class _IssueList extends StatelessWidget {
                   Severity.info => 'Note',
                 },
               ),
-              const SizedBox(width: 6),
+              const SizedBox(width: 8),
               Expanded(
                 child: Text(
                   '${issue.line == null ? '' : 'line ${issue.line}: '}'
@@ -524,7 +525,7 @@ class _ItemCardState extends State<_ItemCard> {
                 ? 'removed'
                 : 'changed'}',
           ),
-        const SizedBox(height: 6),
+        const SizedBox(height: 8),
         if (changed)
           Container(
             padding: const EdgeInsets.all(8),
@@ -539,10 +540,7 @@ class _ItemCardState extends State<_ItemCard> {
                       DiffKind.removed => '− ',
                       DiffKind.same => '  ',
                     }}${line.text}',
-                    style: const TextStyle(
-                      fontFamily: 'monospace',
-                      fontSize: 12,
-                    ),
+                    style: forgeMono,
                   ),
               ],
             ),
@@ -571,7 +569,7 @@ class _ItemCardState extends State<_ItemCard> {
       ItemKind.invalid => (Icons.block, 'Has errors'),
     };
     return Container(
-      margin: const EdgeInsets.only(bottom: 10),
+      margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: t.surface,

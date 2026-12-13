@@ -229,7 +229,7 @@ class _EntityPageState extends State<EntityPage> {
                 color: t.primary,
                 semanticLabel: type.label,
               ),
-              const SizedBox(width: 10),
+              const SizedBox(width: 12),
               Expanded(
                 child: TextFormField(
                   key: ValueKey('name ${_draft.revision}'),

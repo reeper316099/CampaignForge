@@ -16,6 +16,8 @@ class ForgeTokens extends ThemeExtension<ForgeTokens> {
     required this.bg,
     required this.surface,
     required this.surface2,
+    required this.surface3,
+    required this.line,
     required this.text,
     required this.textMuted,
     required this.border,
@@ -36,6 +38,8 @@ class ForgeTokens extends ThemeExtension<ForgeTokens> {
     bg: _opaque(p.bg),
     surface: _opaque(p.surface),
     surface2: _opaque(p.surface2),
+    surface3: _opaque(p.surface3),
+    line: _opaque(p.line),
     text: _opaque(p.text),
     textMuted: _opaque(p.textMuted),
     border: _opaque(p.border),
@@ -58,6 +62,12 @@ class ForgeTokens extends ThemeExtension<ForgeTokens> {
 
   /// Nested surface.
   final Color surface2;
+
+  /// Hover and pressed surfaces.
+  final Color surface3;
+
+  /// Quiet separators.
+  final Color line;
 
   /// Main text.
   final Color text;
@@ -103,14 +113,29 @@ class ForgeTokens extends ThemeExtension<ForgeTokens> {
       // Safe: buildForgeTheme always registers this extension.
       Theme.of(context).extension<ForgeTokens>()!;
 
-  /// The soft shadow used under cards.
-  List<BoxShadow> get cardShadow => [
-    BoxShadow(
-      color: shadow.withValues(alpha: 0.18),
-      blurRadius: 24,
-      offset: const Offset(0, 8),
-    ),
-  ];
+  /// Layered shadow for elevation [level] 1 (resting card) to 4 (dialog).
+  /// Two stacked shadows per level read softer than one big blur.
+  List<BoxShadow> elevation(int level) {
+    const blur = [0.0, 2.0, 12.0, 24.0, 40.0];
+    const lift = [0.0, 1.0, 4.0, 8.0, 16.0];
+    const alpha = [0.0, 0.14, 0.16, 0.20, 0.26];
+    final l = level.clamp(1, 4);
+    return [
+      BoxShadow(
+        color: shadow.withValues(alpha: alpha[l] * 0.6),
+        blurRadius: blur[l] / 4 + 1,
+        offset: Offset(0, lift[l] / 4),
+      ),
+      BoxShadow(
+        color: shadow.withValues(alpha: alpha[l]),
+        blurRadius: blur[l],
+        offset: Offset(0, lift[l]),
+      ),
+    ];
+  }
+
+  /// The soft shadow used under cards (elevation 3).
+  List<BoxShadow> get cardShadow => elevation(3);
 
   /// Required by ThemeExtension; only the radius is ever overridden.
   @override
@@ -118,6 +143,8 @@ class ForgeTokens extends ThemeExtension<ForgeTokens> {
     bg: bg,
     surface: surface,
     surface2: surface2,
+    surface3: surface3,
+    line: line,
     text: text,
     textMuted: textMuted,
     border: border,
@@ -143,6 +170,8 @@ class ForgeTokens extends ThemeExtension<ForgeTokens> {
       bg: mix(bg, other.bg),
       surface: mix(surface, other.surface),
       surface2: mix(surface2, other.surface2),
+      surface3: mix(surface3, other.surface3),
+      line: mix(line, other.line),
       text: mix(text, other.text),
       textMuted: mix(textMuted, other.textMuted),
       border: mix(border, other.border),
