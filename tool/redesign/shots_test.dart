@@ -11,6 +11,7 @@ import 'dart:ui' as ui;
 import 'package:campaign_forge/data/app_settings.dart';
 import 'package:campaign_forge/domain/format/entity_ref.dart';
 import 'package:campaign_forge/ui/campaign/campaign_controller.dart';
+import 'package:campaign_forge/ui/kit/gallery.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -124,6 +125,26 @@ void main() {
       await settle(tester);
       await tester.tap(find.byTooltip('Command palette'));
       await shot('31-command-palette');
+    });
+  }
+
+  for (final dark in [true, false]) {
+    testWidgets('gallery ${dark ? 'dark' : 'light'}', (tester) async {
+      // Tall enough that the whole page is built and captured at once.
+      tester.view
+        ..physicalSize = const Size(1400, 4600)
+        ..devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(GalleryApp(startDark: dark));
+      await tester.pump(const Duration(milliseconds: 500));
+      final element = tester.element(find.byType(MaterialApp));
+      await tester.runAsync(() async {
+        final image = await captureImage(element);
+        final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
+        final file = File('$dir/gallery-${dark ? 'dark' : 'light'}.png')
+          ..parent.createSync(recursive: true);
+        file.writeAsBytesSync(bytes!.buffer.asUint8List());
+      });
     });
   }
 }

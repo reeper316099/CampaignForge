@@ -98,6 +98,58 @@ ThemeData buildForgeTheme(Brightness brightness) {
     iconButtonTheme: IconButtonThemeData(
       style: ButtonStyle(side: WidgetStateProperty.resolveWith(ring)),
     ),
+    switchTheme: SwitchThemeData(
+      thumbColor: WidgetStateProperty.resolveWith(
+        (s) => s.contains(WidgetState.selected) ? t.onFill : t.textMuted,
+      ),
+      trackColor: WidgetStateProperty.resolveWith(
+        (s) => s.contains(WidgetState.selected) ? t.primary : t.surface3,
+      ),
+      trackOutlineColor: WidgetStateProperty.resolveWith(
+        (s) => s.contains(WidgetState.selected) ? t.primary : t.border,
+      ),
+    ),
+    checkboxTheme: CheckboxThemeData(
+      fillColor: WidgetStateProperty.resolveWith(
+        (s) => s.contains(WidgetState.selected) ? t.primary : null,
+      ),
+      checkColor: WidgetStatePropertyAll(t.onFill),
+      side: BorderSide(color: t.border, width: 1.5),
+    ),
+    radioTheme: RadioThemeData(
+      fillColor: WidgetStateProperty.resolveWith(
+        (s) => s.contains(WidgetState.selected) ? t.primary : t.border,
+      ),
+    ),
+    sliderTheme: SliderThemeData(
+      activeTrackColor: t.primary,
+      inactiveTrackColor: t.surface3,
+      thumbColor: t.primary,
+    ),
+    progressIndicatorTheme: ProgressIndicatorThemeData(
+      color: t.primary,
+      linearTrackColor: t.surface3,
+    ),
+    tabBarTheme: TabBarThemeData(
+      labelColor: t.text,
+      unselectedLabelColor: t.textMuted,
+      indicatorColor: t.primary,
+      dividerColor: t.line,
+    ),
+    snackBarTheme: SnackBarThemeData(
+      behavior: SnackBarBehavior.floating,
+      backgroundColor: t.surface3,
+      actionTextColor: t.accent,
+      shape: shape(Radii.md),
+    ),
+    segmentedButtonTheme: SegmentedButtonThemeData(
+      style: ButtonStyle(
+        side: WidgetStateProperty.resolveWith((s) => ring(s, baseSide)),
+        backgroundColor: WidgetStateProperty.resolveWith(
+          (s) => s.contains(WidgetState.selected) ? t.surface2 : null,
+        ),
+      ),
+    ),
     chipTheme: ChipThemeData(side: baseSide, shape: const StadiumBorder()),
     popupMenuTheme: PopupMenuThemeData(
       color: t.surface2,
@@ -108,6 +160,9 @@ ThemeData buildForgeTheme(Brightness brightness) {
   );
   // Built from the merged text theme so the font family is always set.
   return base.copyWith(
+    snackBarTheme: base.snackBarTheme.copyWith(
+      contentTextStyle: base.textTheme.bodyMedium?.copyWith(color: t.text),
+    ),
     tooltipTheme: TooltipThemeData(
       decoration: BoxDecoration(
         color: t.surface3,

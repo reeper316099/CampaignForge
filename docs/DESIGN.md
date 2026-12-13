@@ -50,3 +50,19 @@ Scrollbars are 8 px, rounded, translucent, darker on hover.
 3. One page header (title, one line of description, primary action), then sections in cards.
 4. Give every interactive control a label/tooltip and make sure Tab reaches it (`test/ui/redesign/semantics_test.dart`).
 5. Run `dart run tool/check_design.dart` and `flutter test`.
+
+## Component kit (`lib/ui/kit/`)
+| Component | States covered |
+|---|---|
+| `ForgeButton` (primary, secondary, ghost, danger) | default, hover, pressed, keyboard focus ring, disabled, loading, with icon, long label |
+| `ForgeIconButton` (tooltip is required) | default, hover, focus, selected, disabled |
+| `ForgeBadge` (7 tones), `ForgeAvatar` | all tones, long text, sizes; icon plus words, never color alone |
+| `PageHeader` | title, description, primary and secondary actions, ember forge line |
+| `Skeleton` | shimmer (paint only), still under reduced motion |
+| `NoticeBanner` (`lib/ui/common`) | info, success, warning, danger; with and without action |
+| `ForgeCard`, `EmptyState` (`lib/ui/common`) | rest, hover, focus, selected; empty |
+| Theme-level: text fields, checkbox, radio, switch, slider, segmented, tabs, chips, menus, tooltips, snackbars, dialogs, tables | styled in `theme.dart` |
+
+Gallery: `flutter run -t lib/gallery_main.dart -d macos` shows every component in both themes (switch with the banner
+button). It is development only: `lib/main.dart` never imports it, and `test/ui/redesign/gallery_test.dart` fails if
+anything else does.

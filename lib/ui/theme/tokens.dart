@@ -5,6 +5,7 @@ library;
 import 'package:material_ui/material_ui.dart';
 
 import 'palette.dart';
+import 'scale.dart';
 
 /// Turns a 0xRRGGBB value into an opaque [Color].
 Color _opaque(int rgb) => Color(0xFF000000 | rgb);
@@ -30,7 +31,7 @@ class ForgeTokens extends ThemeExtension<ForgeTokens> {
     required this.info,
     required this.onFill,
     required this.shadow,
-    this.radius = 14,
+    this.radius = Radii.lg,
   });
 
   /// Builds tokens from raw palette numbers.

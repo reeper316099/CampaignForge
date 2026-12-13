@@ -9,6 +9,7 @@ import '../ai_studio/review_queue.dart';
 import '../ai_studio/studio_page.dart';
 import '../common/banners.dart';
 import '../entity/entity_page.dart';
+import '../kit/forge_badge.dart';
 import '../theme/tokens.dart';
 import 'campaign_controller.dart';
 import 'campaign_sidebar.dart';
@@ -92,6 +93,7 @@ class CampaignPage extends StatelessWidget {
                           NoticeBanner(
                             message: notice,
                             icon: Icons.check_circle_outline,
+                            tone: BadgeTone.success,
                             actionLabel: c.noticeFolder == null
                                 ? 'Dismiss'
                                 : 'Show folder',
@@ -112,6 +114,7 @@ class CampaignPage extends StatelessWidget {
                                 .map((i) => i.message)
                                 .join(' · '),
                             icon: Icons.info_outline,
+                            tone: BadgeTone.info,
                             onAction: () {
                               c.repo.notices.clear();
                               c.dismissProblem();
@@ -123,6 +126,7 @@ class CampaignPage extends StatelessWidget {
                                 'Changes made outside the app are not detected here. Use '
                                 'Refresh after editing files elsewhere.',
                             icon: Icons.sync_problem,
+                            tone: BadgeTone.warning,
                             actionLabel: 'Refresh',
                             onAction: () => unawaited(c.rescan()),
                           ),

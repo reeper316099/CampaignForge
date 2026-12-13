@@ -24,7 +24,8 @@ List<Finding> check(String file, String text) {
     findings.add((file: file, line: line + 1, message: message));
   }
 
-  final numbers = RegExp(r'\d+(?:\.\d+)?');
+  // Number literals only: `Space.x3` must not count as a 3.
+  final numbers = RegExp(r'(?<![\w.])\d+(?:\.\d+)?');
   bool onScale(double v, List<double> allowed) => allowed.contains(v);
 
   for (final m in RegExp(

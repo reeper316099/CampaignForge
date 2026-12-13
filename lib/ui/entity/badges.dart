@@ -5,7 +5,7 @@ library;
 import 'package:material_ui/material_ui.dart';
 
 import '../../domain/campaign/provenance.dart';
-import '../theme/tokens.dart';
+import '../kit/forge_badge.dart';
 
 /// Words for each origin.
 String originLabel(Origin origin) => switch (origin) {
@@ -23,38 +23,6 @@ IconData originIcon(Origin origin) => switch (origin) {
   Origin.aiEdited => Icons.draw_outlined,
 };
 
-class _Badge extends StatelessWidget {
-  const _Badge(this.icon, this.label, this.color);
-
-  final IconData icon;
-  final String label;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-    decoration: BoxDecoration(
-      border: Border.all(color: color),
-      borderRadius: BorderRadius.circular(8),
-    ),
-    child: Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Icon(icon, size: 13, color: color),
-        const SizedBox(width: 4),
-        Flexible(
-          child: Text(
-            label,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: Theme.of(context).textTheme.labelSmall,
-          ),
-        ),
-      ],
-    ),
-  );
-}
-
 /// Who wrote it.
 class ProvenanceBadge extends StatelessWidget {
   /// Creates the badge.
@@ -65,14 +33,17 @@ class ProvenanceBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = ForgeTokens.of(context);
-    final color = switch (origin) {
-      Origin.human => t.textMuted,
-      Origin.aiDraft => t.warning,
-      Origin.aiReviewed => t.success,
-      Origin.aiEdited => t.info,
+    final tone = switch (origin) {
+      Origin.human => BadgeTone.neutral,
+      Origin.aiDraft => BadgeTone.warning,
+      Origin.aiReviewed => BadgeTone.success,
+      Origin.aiEdited => BadgeTone.info,
     };
-    return _Badge(originIcon(origin), originLabel(origin), color);
+    return ForgeBadge(
+      label: originLabel(origin),
+      icon: originIcon(origin),
+      tone: tone,
+    );
   }
 }
 
@@ -86,9 +57,12 @@ class VisibilityBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = ForgeTokens.of(context);
     return playersCanSee
-        ? _Badge(Icons.visibility_outlined, 'Players', t.accent)
-        : _Badge(Icons.lock_outline, 'DM only', t.textMuted);
+        ? const ForgeBadge(
+            label: 'Players',
+            icon: Icons.visibility_outlined,
+            tone: BadgeTone.accent,
+          )
+        : const ForgeBadge(label: 'DM only', icon: Icons.lock_outline);
   }
 }
