@@ -78,6 +78,12 @@ void main() {
     expect(tester.takeException(), isNull);
     await h.openSample(tester);
     expect(tester.takeException(), isNull);
+    // The sidebar scrolls at this size; bring the type into view.
+    await tester.scrollUntilVisible(
+      find.text('NPC').first,
+      100,
+      scrollable: find.byType(Scrollable).first,
+    );
     await tester.tap(find.text('NPC').first);
     await settle(tester);
     expect(tester.takeException(), isNull);

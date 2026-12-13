@@ -75,6 +75,11 @@ void main() {
       isTrue,
     );
     // The first pack listed is the 5E one, and its types drive the rail.
+    await tester.scrollUntilVisible(
+      find.text('Spell'),
+      100,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(find.text('Spell'), findsOneWidget);
   });
 

@@ -70,7 +70,8 @@ void main() {
     expect(
       missed,
       isEmpty,
-      reason: 'Tab never reached ${missed.length} icon button(s) on the entry '
+      reason:
+          'Tab never reached ${missed.length} icon button(s) on the entry '
           'page',
     );
   });

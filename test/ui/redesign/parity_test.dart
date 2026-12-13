@@ -71,13 +71,7 @@ void main() {
     expect(find.byTooltip('Settings'), findsOneWidget);
 
     // Rail sections by label.
-    for (final label in [
-      'Overview',
-      'Stubs',
-      'Trash',
-      'AI Studio',
-      'Review',
-    ]) {
+    for (final label in ['Overview', 'Stubs', 'Trash', 'AI Studio', 'Review']) {
       await tester.tap(find.widgetWithText(ListTile, label).first);
       await settle(tester);
       expect(tester.takeException(), isNull, reason: label);

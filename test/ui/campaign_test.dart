@@ -107,8 +107,12 @@ void main() {
     expect(File(p.join(h.samplePath, path)).existsSync(), isFalse);
     expect(find.text('Captain Bramble'), findsNothing);
 
-    // The rail scrolls; bring its top back before using it.
-    await tester.drag(find.byType(Scrollable).first, const Offset(0, 600));
+    // The sidebar is one scrolling list; Trash is at its end.
+    await tester.scrollUntilVisible(
+      _rail('Trash'),
+      100,
+      scrollable: find.byType(Scrollable).first,
+    );
     await settle(tester);
     await _tap(tester, _rail('Trash'));
     expect(find.text('npc/captain-bramble'), findsOneWidget);
