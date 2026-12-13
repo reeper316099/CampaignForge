@@ -9,6 +9,9 @@ import '../../data/campaign_repo.dart';
 import '../common/dialogs.dart';
 import '../common/empty_state.dart';
 import '../common/relative_time.dart';
+import '../kit/forge_button.dart';
+import '../kit/page_header.dart';
+import '../theme/scale.dart';
 import 'campaign_controller.dart';
 
 /// Restore items or empty the trash.
@@ -41,22 +44,20 @@ class TrashPage extends StatelessWidget {
       );
     }
     return ListView(
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.all(Space.x3),
       children: [
-        Row(
-          children: [
-            Expanded(
-              child: Text(
-                'Trash (${items.length})',
-                style: Theme.of(context).textTheme.titleLarge,
-              ),
-            ),
-            OutlinedButton.icon(
-              icon: const Icon(Icons.delete_forever),
-              label: const Text('Empty trash'),
+        Padding(
+          padding: const EdgeInsets.only(bottom: Space.lg),
+          child: PageHeader(
+            title: 'Trash (${items.length})',
+            description: 'Restore an entry, or empty the trash for good.',
+            primary: ForgeButton(
+              kind: ForgeButtonKind.danger,
+              icon: Icons.delete_forever,
+              label: 'Empty trash',
               onPressed: () => unawaited(_empty(context, items.length)),
             ),
-          ],
+          ),
         ),
         for (final item in items)
           ListTile(

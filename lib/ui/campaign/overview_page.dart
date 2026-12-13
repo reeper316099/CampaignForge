@@ -11,6 +11,8 @@ import '../../domain/campaign/listing.dart';
 import '../../domain/format/entity_ref.dart';
 import '../entity/type_icons.dart';
 import '../export/export_flow.dart';
+import '../kit/page_header.dart';
+import '../theme/scale.dart';
 import '../theme/tokens.dart';
 import 'campaign_controller.dart';
 
@@ -82,13 +84,15 @@ class OverviewPage extends StatelessWidget {
       playersView: c.playersView,
     ).take(8).toList();
     return ListView(
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.all(Space.x3),
       children: [
-        if (info.description.isNotEmpty)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 16),
-            child: Text(info.description),
+        Padding(
+          padding: const EdgeInsets.only(bottom: Space.lg),
+          child: PageHeader(
+            title: info.title,
+            description: info.description.isEmpty ? null : info.description,
           ),
+        ),
         if (!c.playersView)
           Padding(
             padding: const EdgeInsets.only(bottom: 16),

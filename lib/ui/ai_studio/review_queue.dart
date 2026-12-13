@@ -12,6 +12,9 @@ import '../campaign/campaign_controller.dart';
 import '../common/empty_state.dart';
 import '../common/relative_time.dart';
 import '../entity/badges.dart';
+import '../kit/forge_button.dart';
+import '../kit/page_header.dart';
+import '../theme/scale.dart';
 import '../theme/tokens.dart';
 
 /// Lists AI drafts grouped by the import that made them.
@@ -45,24 +48,24 @@ class ReviewQueue extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
-          child: Row(
-            children: [
-              Expanded(
-                child: Text(
-                  'Review (${entries.length})',
-                  style: text.titleLarge,
-                ),
-              ),
-              if (entries.isNotEmpty)
-                OutlinedButton.icon(
-                  icon: const Icon(Icons.done_all),
-                  label: const Text('Mark all reviewed'),
-                  onPressed: () => unawaited(
-                    c.markReviewed([for (final e in entries) e.ref]),
+          padding: const EdgeInsets.fromLTRB(
+            Space.x3,
+            Space.x3,
+            Space.x3,
+            Space.lg,
+          ),
+          child: PageHeader(
+            title: 'Review (${entries.length})',
+            description: 'Read what an AI wrote, then mark it reviewed.',
+            primary: entries.isEmpty
+                ? null
+                : ForgeButton(
+                    icon: Icons.done_all,
+                    label: 'Mark all reviewed',
+                    onPressed: () => unawaited(
+                      c.markReviewed([for (final e in entries) e.ref]),
+                    ),
                   ),
-                ),
-            ],
           ),
         ),
         Expanded(
