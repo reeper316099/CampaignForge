@@ -3,6 +3,7 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../theme/motion.dart';
 import '../theme/scale.dart';
 import '../theme/tokens.dart';
 
@@ -52,18 +53,21 @@ class PageHeader extends StatelessWidget {
               const SizedBox(height: Space.md),
               // Decorative: a short gradient bar with a soft glow.
               ExcludeSemantics(
-                child: Container(
-                  width: 84,
-                  height: 3,
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(Radii.pill),
-                    gradient: LinearGradient(colors: [t.primary, t.secondary]),
-                    boxShadow: [
-                      BoxShadow(
-                        color: t.primary.withValues(alpha: 0.45),
-                        blurRadius: 14,
+                child: _ForgeLine(
+                  child: Container(
+                    height: 3,
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(Radii.pill),
+                      gradient: LinearGradient(
+                        colors: [t.primary, t.secondary],
                       ),
-                    ],
+                      boxShadow: [
+                        BoxShadow(
+                          color: t.primary.withValues(alpha: 0.45),
+                          blurRadius: 14,
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ),
@@ -85,6 +89,27 @@ class PageHeader extends StatelessWidget {
           children: [...secondary, ?primary],
         ),
       ],
+    );
+  }
+}
+
+/// The bar that "draws" itself to full width the first time it shows.
+class _ForgeLine extends StatelessWidget {
+  const _ForgeLine({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    if (MediaQuery.disableAnimationsOf(context)) {
+      return SizedBox(width: 84, child: child);
+    }
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: 0, end: 84),
+      duration: Motion.slow,
+      curve: Motion.out,
+      child: child,
+      builder: (context, width, child) => SizedBox(width: width, child: child),
     );
   }
 }

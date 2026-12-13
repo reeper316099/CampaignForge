@@ -66,3 +66,15 @@ Scrollbars are 8 px, rounded, translucent, darker on hover.
 Gallery: `flutter run -t lib/gallery_main.dart -d macos` shows every component in both themes (switch with the banner
 button). It is development only: `lib/main.dart` never imports it, and `test/ui/redesign/gallery_test.dart` fails if
 anything else does.
+
+## Motion
+Everything animates with `Motion` (120/160/220 ms, ease-out for arrivals, nothing longer than 220 ms). Reduced motion
+(the system setting, read through `MediaQuery.disableAnimationsOf`) turns all of it into instant changes.
+
+Moments (all in `lib/ui/kit/` or via `FadeSlideIn`):
+1. Screens ease in when you switch section or open an entry.
+2. Dashboard campaign cards arrive in a short stagger (first six only).
+3. The ember forge line under each page title draws in.
+4. Cards lift on hover or focus; primary buttons glow.
+5. Skeleton shimmer while content loads (paint only).
+Tests: `test/ui/redesign/motion_test.dart`.

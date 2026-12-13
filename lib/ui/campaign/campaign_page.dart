@@ -9,6 +9,7 @@ import '../ai_studio/review_queue.dart';
 import '../ai_studio/studio_page.dart';
 import '../common/banners.dart';
 import '../entity/entity_page.dart';
+import '../kit/fade_slide_in.dart';
 import '../kit/forge_badge.dart';
 import '../theme/tokens.dart';
 import 'campaign_controller.dart';
@@ -131,23 +132,28 @@ class CampaignPage extends StatelessWidget {
                             onAction: () => unawaited(c.rescan()),
                           ),
                         Expanded(
-                          child: switch (c.draft) {
-                            final draft? => EntityPage(
-                              key: ValueKey(draft),
-                              campaign: c,
-                              draft: draft,
-                            ),
-                            null => switch (c.section) {
-                              OverviewSection() => OverviewPage(campaign: c),
-                              TrashSection() => TrashPage(campaign: c),
-                              StudioSection() => StudioPage(campaign: c),
-                              ReviewSection() => ReviewQueue(campaign: c),
-                              TypeSection() || StubsSection() => EntityListPage(
+                          // New key, new arrival: each screen eases in.
+                          child: FadeSlideIn(
+                            key: ValueKey<Object>(c.draft ?? c.section),
+                            child: switch (c.draft) {
+                              final draft? => EntityPage(
+                                key: ValueKey(draft),
                                 campaign: c,
-                                searchFocus: searchFocus,
+                                draft: draft,
                               ),
+                              null => switch (c.section) {
+                                OverviewSection() => OverviewPage(campaign: c),
+                                TrashSection() => TrashPage(campaign: c),
+                                StudioSection() => StudioPage(campaign: c),
+                                ReviewSection() => ReviewQueue(campaign: c),
+                                TypeSection() ||
+                                StubsSection() => EntityListPage(
+                                  campaign: c,
+                                  searchFocus: searchFocus,
+                                ),
+                              },
                             },
-                          },
+                          ),
                         ),
                       ],
                     ),

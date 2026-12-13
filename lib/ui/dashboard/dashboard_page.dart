@@ -9,6 +9,7 @@ import '../../data/campaign_library.dart';
 import '../common/banners.dart';
 import '../common/empty_state.dart';
 import '../common/forge_card.dart';
+import '../kit/fade_slide_in.dart';
 import '../kit/forge_button.dart';
 import '../kit/page_header.dart';
 import '../shell/app_controller.dart';
@@ -205,11 +206,12 @@ class _DashboardPageState extends State<DashboardPage> {
                   ),
                 ),
               ),
-              for (final card in shown)
-                CampaignCardView(
+              for (final (i, card) in shown.indexed)
+                // Cards arrive one after another; only the first few stagger.
+                FadeSlideIn(
                   key: ValueKey(card.path),
-                  card: card,
-                  app: app,
+                  delay: Duration(milliseconds: 40 * (i < 6 ? i : 6)),
+                  child: CampaignCardView(card: card, app: app),
                 ),
               if (shown.isEmpty)
                 const Center(child: Text('No campaign matches your search')),
