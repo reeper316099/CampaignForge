@@ -45,8 +45,8 @@ void main() {
       for (final f in Directory('lib').listSync(recursive: true))
         if (f is File &&
             f.path.endsWith('.dart') &&
-            !f.path.endsWith('ui/kit/gallery.dart') &&
-            !f.path.endsWith('lib/gallery_main.dart') &&
+            !f.path.replaceAll('\\', '/').endsWith('ui/kit/gallery.dart') &&
+            !f.path.replaceAll('\\', '/').endsWith('lib/gallery_main.dart') &&
             f.readAsStringSync().contains('kit/gallery.dart'))
           f.path,
     ];
