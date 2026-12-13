@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased: redesign
+## v0.2.0: redesign
 
 Look and feel only. No behavior, file format or data changed.
 
