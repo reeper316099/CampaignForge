@@ -57,3 +57,27 @@ First person, for interviews. Numbers come from `docs/TEST-REPORT.md`.
     yet (the trial procedure is written, results are blank), the builds are
     unsigned so users see SmartScreen and Gatekeeper warnings, image EXIF data is
     kept, and there's no initiative tracker or dice roller yet.
+
+## The redesign, in eight points
+
+1. **Goal.** I gave a working app a professional look without touching behavior,
+   data or the file format. Every feature stayed reachable, and I proved it with a
+   parity map and tests rather than by eye.
+2. **Safety net first.** Before changing a pixel I added parity, semantics and
+   window-size tests, so any lost feature or broken layout would fail the build.
+3. **Choosing a direction.** I mocked three directions in HTML, checked contrast
+   numbers for each, and picked one (warm ember on deep plum) with a couple of ideas
+   borrowed from the others.
+4. **Design system, not a coat of paint.** Colors, spacing, radii, type and motion
+   are tokens. A lint in CI rejects hard-coded colors, off-scale spacing and
+   hand-set font sizes, so the look can't drift.
+5. **Accessibility as a gate.** A script checks contrast for every text and
+   surface pair in both themes (0 failing), icon buttons need labels, and motion
+   turns off under the reduced-motion setting.
+6. **Fonts and licenses.** Two bundled open-license families, no network use, and
+   the licenses are shipped and listed.
+7. **Honest verification.** CI caught a Windows-only test bug I would not have seen
+   on my Mac; I fixed it and wrote down what I did not verify (screen readers,
+   startup time).
+8. **What I'd do next.** See `docs/redesign/NEXT.md`: finish laying out the
+   screens I only re-themed, then a real screen-reader pass.

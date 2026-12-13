@@ -23,7 +23,9 @@ reply back, and the app checks every file before anything touches your campaign.
 | ![An entry, dark](docs/screenshots/entry-dark.png) | ![An entry, light](docs/screenshots/entry-light.png) |
 | ![Map with pins, dark](docs/screenshots/map-dark.png) | ![Map with pins, light](docs/screenshots/map-light.png) |
 
-All screenshots show the built-in sample campaign, not real notes.
+All screenshots show the built-in sample campaign, not real notes. (The map screenshots predate the redesign.)
+
+Design rules and the component gallery are in [docs/DESIGN.md](docs/DESIGN.md).
 
 ## How the AI loop works
 

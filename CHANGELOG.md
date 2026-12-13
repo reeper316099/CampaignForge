@@ -1,5 +1,21 @@
 # Changelog
 
+## Unreleased: redesign
+
+Look and feel only. No behavior, file format or data changed.
+
+- New design: Ember Codex theme (dark and light) with Inter and Fraunces fonts
+  bundled in the app (SIL OFL), a grouped sidebar with a breadcrumb top bar, and
+  a command-palette search pill.
+- Dashboard, entry lists, overview, review and trash have new page headers;
+  campaign cards get generated cover art when they have no picture.
+- New shared components (buttons, badges, banners, skeleton loaders) and
+  small motion touches, all off when the system asks for reduced motion.
+- Contrast of text and controls is checked by a script in both themes.
+- Developer tools: a component gallery (`flutter run -t lib/gallery_main.dart`,
+  not part of the shipped app) and a design lint in CI.
+- App size grows by about 2.5 MB for the fonts.
+
 ## v0.1.2
 
 - **Choose folder** and **Choose zip** now accept a plain folder of `.md` files
