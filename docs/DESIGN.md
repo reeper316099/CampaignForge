@@ -36,8 +36,9 @@ Contrast of every pair: `docs/redesign/CONTRAST.md` (all pass).
 display = headlineLarge 40, page title = headlineMedium 32, section = titleLarge 20,
 card title = titleMedium 16, body = bodyMedium 14 (bodyLarge 16 for reading), caption = bodySmall 12,
 overline = labelSmall 11 (uppercase, wide). Numbers that line up: add `fontFeatures: tabularFigures`.
-Fonts: the families are set in `typography.dart` (`bodyFontFamily`, `headingFontFamily`). They are null
-(system font) until the bundled fonts are added.
+Fonts: Inter (UI and body) and Fraunces (display headings), bundled under `assets/fonts/`, both SIL OFL 1.1.
+The families are set in `typography.dart` (`bodyFontFamily`, `headingFontFamily`). Headings (display, page title,
+section) use Fraunces; everything else Inter. No network font loading.
 
 ## Focus, scrollbars
 Keyboard focus draws a 2 px accent ring on buttons (width change, so it is not color alone).

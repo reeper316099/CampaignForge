@@ -11,4 +11,12 @@ under About.
 | desktop_drop, pasteboard | Apache-2.0 |
 | image, nativeapi, window_manager, yaml | MIT |
 
+Bundled fonts (unmodified files, license texts in `assets/fonts/`):
+
+| Font | License |
+| --- | --- |
+| Inter 4.1 (Regular, Italic, SemiBold, Bold) | SIL OFL 1.1 |
+| Fraunces 1.000, 72 pt (Regular, Italic, SemiBold) | SIL OFL 1.1 |
+| Roboto (PDF export only) | Apache-2.0 |
+
 No AppFlowy source is copied into this repository. Not legal advice.

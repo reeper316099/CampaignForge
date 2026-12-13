@@ -33,6 +33,17 @@ text is `assets/fonts/LICENSE-Roboto.txt`. Roboto covers Latin, Greek and
 Cyrillic; characters outside those (for example Chinese or Japanese) are left
 out of PDF exports, while Markdown and HTML exports keep them.
 
+## Fonts in the app
+
+The interface uses Inter (Regular, Italic, SemiBold, Bold; copyright The Inter
+Project Authors) for text and Fraunces (Regular, Italic, SemiBold, 72 pt;
+copyright The Fraunces Project Authors) for display headings. Both are licensed
+under the SIL Open Font License 1.1. The license texts are
+`assets/fonts/inter/LICENSE-Inter.txt` and
+`assets/fonts/fraunces/LICENSE-Fraunces.txt`. The files come from the official
+releases at github.com/rsms/inter (v4.1) and github.com/undercasetype/Fraunces
+(1.000), unmodified.
+
 ## App icon
 
 The app icon (an anvil with sparks) is original artwork made for this project

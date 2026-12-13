@@ -3,12 +3,11 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
-/// Family for body and UI text. Null means the system font until the bundled
-/// family is added to `pubspec.yaml` (see docs/DESIGN.md).
-const String? bodyFontFamily = null;
+/// Family for body and UI text (bundled Inter, declared in `pubspec.yaml`).
+const String bodyFontFamily = 'Inter';
 
-/// Family for display headings. Null means the same as the body family.
-const String? headingFontFamily = null;
+/// Family for display headings (bundled Fraunces).
+const String headingFontFamily = 'Fraunces';
 
 /// Digits that line up in columns (counts, dates, sizes).
 const List<FontFeature> tabularFigures = [FontFeature.tabularFigures()];
@@ -28,12 +27,10 @@ TextTheme buildForgeTextTheme(Color color, Color muted) {
     bool heading = false,
     Color? tint,
   }) => TextStyle(
-    fontFamily: heading
-        ? (headingFontFamily ?? bodyFontFamily)
-        : bodyFontFamily,
+    fontFamily: heading ? headingFontFamily : bodyFontFamily,
     fontSize: size,
     fontWeight: weight,
-    height: height / 1,
+    height: height,
     letterSpacing: spacing,
     color: tint ?? color,
   );

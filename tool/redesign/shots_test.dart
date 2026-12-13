@@ -18,12 +18,33 @@ import 'package:material_ui/material_ui.dart';
 import '../../test/support/ui_harness.dart';
 
 Future<void> _loadFonts() async {
-  final loader = FontLoader('Roboto');
-  for (final f in ['Regular', 'Bold', 'Italic', 'BoldItalic']) {
-    final data = File('assets/fonts/Roboto-$f.ttf').readAsBytesSync();
-    loader.addFont(Future.value(ByteData.sublistView(data)));
+  // The app's own fonts, with the weights declared in pubspec.yaml.
+  for (final (family, files) in <(String, List<String>)>[
+    (
+      'Inter',
+      [
+        'inter/Inter-Regular.ttf',
+        'inter/Inter-Italic.ttf',
+        'inter/Inter-SemiBold.ttf',
+        'inter/Inter-Bold.ttf',
+      ],
+    ),
+    (
+      'Fraunces',
+      [
+        'fraunces/Fraunces72pt-Regular.ttf',
+        'fraunces/Fraunces72pt-Italic.ttf',
+        'fraunces/Fraunces72pt-SemiBold.ttf',
+      ],
+    ),
+  ]) {
+    final loader = FontLoader(family);
+    for (final f in files) {
+      final data = File('assets/fonts/$f').readAsBytesSync();
+      loader.addFont(Future.value(ByteData.sublistView(data)));
+    }
+    await loader.load();
   }
-  await loader.load();
   // Icons: the font ships with the Flutter SDK (found via FLUTTER_ROOT).
   final root = Platform.environment['FLUTTER_ROOT'];
   final icons = File(

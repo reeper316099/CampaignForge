@@ -43,9 +43,31 @@ flutter:
     - LICENSE
     - NOTICE.md
     - assets/fonts/
+    - assets/fonts/inter/
+    - assets/fonts/fraunces/
     - assets/packs/dnd5e-srd/
     - assets/packs/dnd5e-srd/types/
     - assets/packs/dnd5e-srd/prompt/
     - assets/packs/generic/
     - assets/packs/generic/types/
     - assets/packs/generic/prompt/
+
+  fonts:
+    # Inter: UI and body text. Fraunces: display headings. Both SIL OFL 1.1;
+    # licenses sit next to the files.
+    - family: Inter
+      fonts:
+        - asset: assets/fonts/inter/Inter-Regular.ttf
+        - asset: assets/fonts/inter/Inter-Italic.ttf
+          style: italic
+        - asset: assets/fonts/inter/Inter-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/inter/Inter-Bold.ttf
+          weight: 700
+    - family: Fraunces
+      fonts:
+        - asset: assets/fonts/fraunces/Fraunces72pt-Regular.ttf
+        - asset: assets/fonts/fraunces/Fraunces72pt-Italic.ttf
+          style: italic
+        - asset: assets/fonts/fraunces/Fraunces72pt-SemiBold.ttf
+          weight: 600
