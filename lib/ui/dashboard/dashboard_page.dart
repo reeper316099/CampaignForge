@@ -9,8 +9,10 @@ import '../../data/campaign_library.dart';
 import '../common/banners.dart';
 import '../common/empty_state.dart';
 import '../common/forge_card.dart';
-import '../common/forge_header.dart';
+import '../kit/forge_button.dart';
+import '../kit/page_header.dart';
 import '../shell/app_controller.dart';
+import '../theme/scale.dart';
 import '../theme/tokens.dart';
 import 'campaign_card.dart';
 import 'new_campaign_dialog.dart';
@@ -102,20 +104,29 @@ class _DashboardPageState extends State<DashboardPage> {
     return Scaffold(
       body: Column(
         children: [
-          ForgeHeader(
-            title: 'Campaign Forge',
-            actions: [
-              IconButton(
-                tooltip: 'Open existing folder',
-                icon: const Icon(Icons.folder_open),
-                onPressed: () => unawaited(openExistingCampaign(app)),
-              ),
-              IconButton(
-                tooltip: 'Settings',
-                icon: const Icon(Icons.settings),
-                onPressed: widget.onOpenSettings,
-              ),
-            ],
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              Space.x4,
+              Space.x3,
+              Space.x4,
+              Space.lg,
+            ),
+            child: PageHeader(
+              title: 'Campaign Forge',
+              description: 'Your campaigns. Everything stays on this computer.',
+              secondary: [
+                ForgeIconButton(
+                  tooltip: 'Open existing folder',
+                  icon: Icons.folder_open,
+                  onPressed: () => unawaited(openExistingCampaign(app)),
+                ),
+                ForgeIconButton(
+                  tooltip: 'Settings',
+                  icon: Icons.settings,
+                  onPressed: widget.onOpenSettings,
+                ),
+              ],
+            ),
           ),
           if (app.problem case final problem?)
             NoticeBanner(message: problem, onAction: app.dismissProblem),
@@ -145,7 +156,7 @@ class _DashboardPageState extends State<DashboardPage> {
     return Column(
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(24, 16, 24, 0),
+          padding: const EdgeInsets.fromLTRB(Space.x4, 0, Space.x4, 0),
           child: Row(
             children: [
               Expanded(
@@ -173,7 +184,7 @@ class _DashboardPageState extends State<DashboardPage> {
         ),
         Expanded(
           child: GridView(
-            padding: const EdgeInsets.all(24),
+            padding: const EdgeInsets.all(Space.x4),
             gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
               maxCrossAxisExtent: 340,
               mainAxisExtent: 250 * scale,
@@ -265,16 +276,17 @@ class _Welcome extends StatelessWidget {
               runSpacing: 8,
               alignment: WrapAlignment.center,
               children: [
-                FilledButton.icon(
+                ForgeButton(
+                  kind: ForgeButtonKind.primary,
                   onPressed: () =>
                       unawaited(showNewCampaignDialog(context, app)),
-                  icon: const Icon(Icons.add),
-                  label: const Text('New campaign'),
+                  icon: Icons.add,
+                  label: 'New campaign',
                 ),
-                OutlinedButton.icon(
+                ForgeButton(
                   onPressed: () => unawaited(openExistingCampaign(app)),
-                  icon: const Icon(Icons.folder_open),
-                  label: const Text('Open existing folder'),
+                  icon: Icons.folder_open,
+                  label: 'Open existing folder',
                 ),
               ],
             ),
@@ -291,7 +303,14 @@ class _Welcome extends StatelessWidget {
                 ),
                 child: Row(
                   children: [
-                    Icon(icon, color: t.primary, size: 28),
+                    Container(
+                      padding: const EdgeInsets.all(Space.md),
+                      decoration: BoxDecoration(
+                        color: t.surface2,
+                        borderRadius: BorderRadius.circular(Radii.md),
+                      ),
+                      child: Icon(icon, color: t.primary, size: 24),
+                    ),
                     const SizedBox(width: 16),
                     Expanded(
                       child: Column(

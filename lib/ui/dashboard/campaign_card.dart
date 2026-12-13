@@ -11,9 +11,11 @@ import '../common/campaign_image.dart';
 import '../common/dialogs.dart';
 import '../common/forge_card.dart';
 import '../common/relative_time.dart';
+import '../kit/forge_badge.dart';
 import '../shell/app_controller.dart';
 import '../theme/palette.dart';
 import '../theme/tokens.dart';
+import '../theme/typography.dart';
 
 /// Menu entries of a card.
 enum _CardAction { open, show, duplicate, remove, delete }
@@ -80,13 +82,15 @@ class CampaignCardView extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Container(
-            height: 64,
+            height: 88,
             clipBehavior: Clip.antiAlias,
             decoration: BoxDecoration(
               borderRadius: BorderRadius.vertical(
                 top: Radius.circular(t.radius),
               ),
               gradient: LinearGradient(
+                begin: Alignment(-1 + (_seed(card.title) % 5) / 2, -1),
+                end: Alignment.bottomRight,
                 colors: [tint(t.secondary), tint(t.primary)],
               ),
             ),
@@ -165,6 +169,7 @@ class CampaignCardView extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: text.titleMedium?.copyWith(
+                      fontFamily: headingFontFamily,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
@@ -205,11 +210,15 @@ class CampaignCardView extends StatelessWidget {
                       runSpacing: 4,
                       children: [
                         if (total != null)
-                          _Chip(Icons.article_outlined, '$total entries'),
+                          ForgeBadge(
+                            icon: Icons.article_outlined,
+                            label: '$total entries',
+                          ),
                         if (stats != null && stats.toReview > 0)
-                          _Chip(
-                            Icons.rate_review_outlined,
-                            '${stats.toReview} to review',
+                          ForgeBadge(
+                            icon: Icons.rate_review_outlined,
+                            label: '${stats.toReview} to review',
+                            tone: BadgeTone.warning,
                           ),
                       ],
                     ),
@@ -233,36 +242,6 @@ class CampaignCardView extends StatelessWidget {
   }
 }
 
-/// A small labelled count.
-class _Chip extends StatelessWidget {
-  const _Chip(this.icon, this.label);
-
-  final IconData icon;
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = ForgeTokens.of(context);
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-      decoration: BoxDecoration(
-        color: t.surface2,
-        borderRadius: BorderRadius.circular(t.radius),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, size: 14, color: t.textMuted),
-          const SizedBox(width: 4),
-          Flexible(
-            child: Text(
-              label,
-              overflow: TextOverflow.ellipsis,
-              style: Theme.of(context).textTheme.labelMedium,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
+/// A stable number from a title, so each campaign keeps its own cover art.
+int _seed(String title) =>
+    title.codeUnits.fold(0, (a, b) => (a * 31 + b) & 0xffff);

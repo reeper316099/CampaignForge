@@ -12,6 +12,9 @@ import '../common/empty_state.dart';
 import '../common/forge_card.dart';
 import '../entity/badges.dart';
 import '../entity/type_icons.dart';
+import '../kit/forge_button.dart';
+import '../kit/page_header.dart';
+import '../theme/scale.dart';
 import '../theme/tokens.dart';
 import 'campaign_controller.dart';
 import 'filters.dart';
@@ -70,36 +73,36 @@ class EntityListPage extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
-          child: Row(
-            children: [
-              Expanded(
-                child: Text(
-                  '$heading (${entries.length})',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: Theme.of(context).textTheme.titleLarge,
-                ),
-              ),
+          padding: const EdgeInsets.fromLTRB(
+            Space.x3,
+            Space.x3,
+            Space.x3,
+            Space.lg,
+          ),
+          child: PageHeader(
+            title: '$heading (${entries.length})',
+            secondary: [
               if (c.section is ReviewSection && entries.isNotEmpty)
-                OutlinedButton.icon(
-                  icon: const Icon(Icons.done_all),
-                  label: const Text('Mark all reviewed'),
+                ForgeButton(
+                  icon: Icons.done_all,
+                  label: 'Mark all reviewed',
                   onPressed: () => unawaited(
                     c.markReviewed([for (final e in entries) e.ref]),
                   ),
                 ),
-              if (type != null && !c.playersView)
-                FilledButton.icon(
-                  icon: const Icon(Icons.add),
-                  label: Text('New $label'),
-                  onPressed: () => unawaited(newEntry(context, c, type)),
-                ),
             ],
+            primary: type != null && !c.playersView
+                ? ForgeButton(
+                    kind: ForgeButtonKind.primary,
+                    icon: Icons.add,
+                    label: 'New $label',
+                    onPressed: () => unawaited(newEntry(context, c, type)),
+                  )
+                : null,
           ),
         ),
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 20),
+          padding: const EdgeInsets.symmetric(horizontal: Space.x3),
           child: ListToolbar(campaign: c, searchFocus: searchFocus),
         ),
         if (c.selected.isNotEmpty) _BulkBar(campaign: c),
@@ -132,7 +135,7 @@ class EntityListPage extends StatelessWidget {
     // Builders only create what is on screen, so long lists stay fast.
     return campaign.grid
         ? GridView.builder(
-            padding: const EdgeInsets.all(20),
+            padding: const EdgeInsets.all(Space.x3),
             gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
               maxCrossAxisExtent: 320,
               mainAxisExtent: 150 * scale,
@@ -143,7 +146,7 @@ class EntityListPage extends StatelessWidget {
             itemBuilder: (context, i) => item(i, grid: true),
           )
         : ListView.separated(
-            padding: const EdgeInsets.all(20),
+            padding: const EdgeInsets.all(Space.x3),
             itemCount: entries.length,
             separatorBuilder: (_, _) => const SizedBox(height: 8),
             itemBuilder: (context, i) => item(i, grid: false),
@@ -194,9 +197,18 @@ class EntityCard extends StatelessWidget {
         ProvenanceBadge(c.repo.originOf(entry.ref)),
       ],
     ];
-    final typeMark = Icon(
-      typeIcon(c.repo.pack.type(entry.ref.type)?.icon),
-      color: t.primary,
+    final typeMark = Container(
+      width: 40,
+      height: 40,
+      decoration: BoxDecoration(
+        color: t.surface2,
+        borderRadius: BorderRadius.circular(Radii.md),
+      ),
+      child: Icon(
+        typeIcon(c.repo.pack.type(entry.ref.type)?.icon),
+        color: t.primary,
+        size: 20,
+      ),
     );
     final picture = entry.portrait;
     final Widget plain = picture == null
